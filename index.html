@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electroplan · Редактор схем</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b3245;font:14px system-ui;display:flex;flex-direction:column;height:100dvh}
+header,nav,footer,button{display:flex;align-items:center;gap:8px}header{background:#102637;color:white;padding:13px 20px;flex-wrap:wrap}
+b{font-size:19px;letter-spacing:-.7px;margin-right:18px}i{color:#51e3be;font-style:normal;font-size:23px}
+button,input{font:inherit;border:1px solid #dce5eb;background:white;color:inherit;padding:8px 12px;border-radius:7px;min-width:0}
+button{cursor:pointer;white-space:nowrap;justify-content:center;font-weight:500}button:hover,button.active{background:#def6ef;color:#006654}
+button:disabled{opacity:.42;cursor:default}header button,header input{background:#203b4e;border-color:#365264}header input{flex:1;max-width:380px;margin-right:auto}
+#save{background:#51e3be;color:#102637}nav,footer{padding:9px 16px;overflow:auto;flex-shrink:0;white-space:nowrap;border-bottom:1px solid #dae4ed}
+main{flex:1;display:flex;min-height:0}aside{width:218px;padding:8px 12px;overflow:auto;border-right:1px solid #dae4ed}
+aside button{width:100%;border:0;justify-content:start;padding:6px;gap:12px}
+h3{font-size:11px;color:#597286;text-transform:uppercase;letter-spacing:1.3px;margin:17px 6px 6px}
+section{flex:1;min-width:0;position:relative;background:#eef3f7;overflow:hidden}
+#sheet{width:100%;height:100%;touch-action:none;user-select:none;display:block}
+[data-part]{cursor:move}[data-wire],[data-pin]{cursor:pointer}[data-pin]:hover{fill:#13cc9d;stroke-width:5}
+footer{font-size:12px;color:#51697b;border-top:1px solid #dae4ed}#count{margin-left:auto}
+#hint{white-space:normal}#zoom{margin-left:auto}dialog{border:none;border-radius:14px;color:inherit;padding:24px}dialog input{display:block;margin:6px 0 16px}dialog::backdrop{background:#10263766}
+@media(max-width:760px){header{padding:7px}b{font-size:16px;margin:0}header input{max-width:none;width:45%}main{flex-direction:column}aside{width:100%;display:flex;flex-shrink:0;padding:4px}aside button{width:auto}h3,#count{display:none}nav{padding:6px}button{font-size:13px;padding:7px}}
+</style>
+<header><b><i>ϟ</i> Electroplan</b><input id="titleField" aria-label="Название схемы" maxlength="60">
+<button id="blank">Новая</button><button id="load">Открыть</button><input id="file" type="file" accept=".json" hidden>
+<button id="exportBtn">Экспорт SVG</button><button id="save">↓ Сохранить</button><a id="source" style="color:white;font-size:12px" download href="electroplan.zip" hidden>Скачать программу</a></header>
+<nav><button id="undo" title="Отменить">↶</button><button id="redo" title="Повторить">↷</button>
+<button id="selectBtn">↖ Выбор</button><button id="edit">Свойства</button><button id="rotate">↻ 90°</button><button id="removeBtn">Удалить</button>
+<button id="zoom">−</button><button id="fit" title="Весь лист"></button><button id="plus">+</button></nav>
+<main><aside id="library"></aside><section>
+<svg id="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#cbd8e1"/></pattern></defs>
+<rect width="1000" height="700" fill="white"/><rect width="1000" height="700" fill="url(#grid)" id="dots"/>
+<g id="drawing" font-family="Arial,sans-serif" fill="#142e41" text-anchor="middle" stroke-linecap="round"></g>
+</svg></section></main>
+<footer><span id="hint"></span><span id="count"></span></footer>
+<dialog id="props"><form method="dialog"><strong id="kind"></strong><p><label>Обозначение<input id="tag" maxlength="16" required></label></p>
+<label>Описание<input id="note" maxlength="32"></label><button>Применить</button></form></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+if(location.protocol.startsWith("http")) $("source").hidden=false
+const symbols=[
+ ['Автомат','QF','M-40 0H-15L14 -19M15 0H40M10 -5L20 5M10 5L20 -5M-10 -4V-17H-2'],
+ ['Предохранитель','FU','M-40 0H40M-18 -9H18V9H-18Z'],
+ ['Контакт НО','K','M-40 0H-8M-8 -17V17M8 -17V17M8 0H40'],
+ ['Контакт НЗ','K','M-40 0H-8M-8 -17V17M8 -17V17M8 0H40M-17 19L17 -19'],
+ ['Катушка реле','K','M-40 0H-21V-14H21V14H-21V0M21 0H40'],
+ ['Контактор','KM','M-40 0H-21V-14H21V14H-21V0M21 0H40M-21 14L21 -14'],
+ ['Кнопка НО','SB','M-40 0H-14V-5M14 -5V0H40M-18 -12H18M0 -12V-25M-9 -25H9'],
+ ['Кнопка НЗ','SB','M-40 0H-14V-5M14 -5V0H40M-18 -5H18M0 -5V-21M-9 -21H9'],
+ ['Лампа','HL','M-40 0H-18A18 18 0 1 1 18 0A18 18 0 1 1 -18 0M18 0H40M-13 -13L13 13M-13 13L13 -13'],
+ ['Клемма','X','M-40 0H-8A8 8 0 1 1 8 0A8 8 0 1 1 -8 0M8 0H40'],
+ ['Узел','J','M-4 0A4 4 0 1 1 4 0A4 4 0 1 1 -4 0Z']
+]
+const example={title:'Релейное управление · 24 В',parts:[
+ [9,110,250,'X1','+24 В'],[0,270,250,'QF1','Автомат'],[7,430,250,'SB1','Стоп'],[6,610,250,'SB2','Пуск'],[4,790,250,'K1','24 В DC'],[9,930,250,'X2','0 В'],
+ [2,610,390,'K1','Самоподхват'],[2,610,530,'K1','Индикация'],[8,790,530,'HL1','Работа'],
+ [10,510,250,'',''],[10,710,250,'',''],[10,350,250,'',''],[10,870,250,'','']
+].map(([t,x,y,name,note],id)=>({id,t,x,y,name,note,r:0})),
+ wires:[[0,1,1,0],[1,1,11,0],[11,0,2,0],[2,1,9,0],[9,0,3,0],[3,1,10,0],[10,0,4,0],[4,1,12,0],[12,0,5,0],[9,0,6,0],[10,0,6,1],[11,0,7,0],[7,1,8,0],[12,0,8,1]]}
+let doc=example, past=[],future=[],selected=null,wire=null,tool=null,start=null,drag=null,scale=1,cx=500,cy=350
+const sheet=$('sheet'), snap=x=>Math.round((x-10)/20)*20+10
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const part=id=>doc.parts.find(p=>p.id===id)
+const snapshot=()=>JSON.stringify(doc)
+function record(old=snapshot()){past.push(old);if(past.length>100)past.shift();future=[]}
+function reset(){selected=wire=tool=start=drag=null;render()}
+function historyStep(from,to){if(from.length){to.push(snapshot());doc=JSON.parse(from.pop());reset()}}
+function terminal(p,n){
+ const d=p.t===10?0:n?40:-40
+ return [p.x+d*[1,0,-1,0][p.r],p.y+d*[0,1,0,-1][p.r]]
+}
+function line([a,b,c,d]){
+ const [x,y]=terminal(part(a),b), [u,v]=terminal(part(c),d)
+ const vertical=part(a).t===10||part(c).t!==10&&part(a).r%2
+ return 'M'+x+' '+y+(vertical?'V'+v+'H'+u:'H'+u+'V'+v)
+}
+symbols.forEach(([label,,path],t)=>{
+ if([0,2,6,9].includes(t))$('library').insertAdjacentHTML('beforeend','<h3>'+({0:'Защита',2:'Реле и контакты',6:'Управление',9:'Соединения'})[t]+'</h3>')
+ const btn=document.createElement('button')
+ btn.innerHTML='<svg width="42" height="30" viewBox="-44 -30 88 60"><path fill="none" stroke="currentColor" stroke-width="3" d="'+path+'"/></svg>'+label
+ btn.onclick=()=>{reset();tool=t;render()}
+ $('library').append(btn)
+})
+function render(clean=false){
+ let html=doc.wires.map((w,i)=>`<g data-wire="${i}" fill="none"><path d="${line(w)}" stroke="${!clean&&wire===i?'#ef7519':'#087b70'}" stroke-width="3"/>${clean?'':'<path d="'+line(w)+'" stroke="transparent" stroke-width="16"/>'}</g>`).join('')
+ for(const p of doc.parts){
+ const node=p.t===10, active=!clean&&selected===p.id
+ html+=`<g data-part="${p.id}" transform="translate(${p.x} ${p.y})">
+ <g transform="rotate(${90*p.r})">
+ ${clean?'':`<rect x="-32" y="-30" width="64" height="60" rx="6" fill="${active?'#d4f6ed':'transparent'}" stroke="${active?'#12aa89':'none'}"/>`}
+ <path d="${symbols[p.t][2]}" fill="${node?'#087b70':'none'}" stroke="#142e41" stroke-width="2.8"/></g>
+ <g transform="translate(${p.r%2?34:0} ${p.r%2?33:0})" text-anchor="${p.r%2?'start':'middle'}">
+ <text y="-36" font-weight="bold" font-size="18">${escapeText(p.name)}</text>
+ <text y="${p.r%2?-13:42}" font-size="16" fill="#526b80">${escapeText(p.note)}</text></g></g>`
+ if(!clean)for(let n=0;n<(node?1:2);n++){
+ const [x,y]=terminal(p,n)
+ html+=`<circle data-pin="${p.id},${n}" cx="${x}" cy="${y}" r="6" fill="${start?.[0]===p.id&&start[1]===n?'#ff9021':node?'#087b70':'white'}" stroke="#087b70" stroke-width="2"/>`
+ }
+ }
+ $('drawing').innerHTML=html
+ $('titleField').value=doc.title
+ $('undo').disabled=!past.length;$('redo').disabled=!future.length
+ $('edit').disabled=$('rotate').disabled=selected===null
+ $('removeBtn').disabled=selected===null&&wire===null
+ $('selectBtn').classList.toggle('active',tool===null&&!start)
+ document.querySelectorAll('aside button').forEach((b,i)=>b.classList.toggle('active',tool===i))
+ $('hint').textContent=start?'Выберите второй вывод · Esc — отмена':tool!==null?'Щёлкните на листе для размещения · Esc — отмена':'Для соединения нажмите два вывода по очереди. Перетаскивайте элементы или лист.'
+ $('count').textContent=doc.parts.length+' элементов  /  '+doc.wires.length+' проводов'
+}
+function view(){
+ cx=Math.max(500/scale,Math.min(1000-500/scale,cx));cy=Math.max(350/scale,Math.min(700-350/scale,cy))
+ sheet.setAttribute('viewBox',[cx-500/scale,cy-350/scale,1000/scale,700/scale].join(' '))
+ $('fit').textContent=Math.round(scale*100)+'%'
+}
+$('plus').onclick=()=>{scale=Math.min(5,scale*1.25);view()}
+$('zoom').onclick=()=>{scale=Math.max(1,scale/1.25);view()}
+$('fit').onclick=()=>{scale=1;view()}
+function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(sheet.getScreenCTM().inverse())}
+sheet.onpointerdown=e=>{
+ if(e.button!==0)return
+ const {x,y}=point(e), pin=e.target.dataset.pin, g=e.target.closest('[data-part]'),w=e.target.closest('[data-wire]')
+ if(tool!==null){
+ if(x<40||x>960||y<50||y>650)return
+ record()
+ const id=1+Math.max(-1,...doc.parts.map(p=>p.id)),prefix=symbols[tool][1]
+ let n=1;while(doc.parts.some(p=>p.name===prefix+n))n++
+ doc.parts.push({id,t:tool,x:snap(x),y:snap(y),r:0,name:tool===10?'':prefix+n,note:''})
+ selected=id;tool=null
+ }else if(pin){
+ const end=pin.split(',').map(Number)
+ selected=wire=null
+ if(!start)start=end
+ else{
+ const key=[...start,...end]
+ if(start[0]!==end[0]&&!doc.wires.some(a=>String(a)===String(key)||String(a)===String([...end,...start]))){record();doc.wires.push(key)}
+ start=null
+ }
+ }else{
+ start=null;selected=g?+g.dataset.part:null;wire=w?+w.dataset.wire:null
+ if(!w){
+ sheet.setPointerCapture(e.pointerId)
+ const p=part(selected)
+ drag=p?{p,x:x-p.x,y:y-p.y,old:snapshot()}:{x,y}
+ }
+ }
+ render()
+}
+sheet.onpointermove=e=>{
+ if(!drag)return
+ const {x,y}=point(e)
+ if(drag.p){
+ drag.p.x=Math.max(50,Math.min(950,snap(x-drag.x)))
+ drag.p.y=Math.max(50,Math.min(650,snap(y-drag.y)))
+ render()
+ }else{cx+=drag.x-x;cy+=drag.y-y;view()}
+}
+sheet.onlostpointercapture=sheet.onpointerup=()=>{if(drag?.old&&drag.old!==snapshot()){record(drag.old);render()}drag=null}
+$('selectBtn').onclick=()=>reset()
+$('undo').onclick=()=>historyStep(past,future)
+$('redo').onclick=()=>historyStep(future,past)
+$('removeBtn').onclick=()=>{
+ record()
+ if(wire!==null)doc.wires.splice(wire,1)
+ else{doc.parts=doc.parts.filter(p=>p.id!==selected);doc.wires=doc.wires.filter(w=>w[0]!==selected&&w[2]!==selected)}
+ reset()
+}
+$('rotate').onclick=()=>{record();const p=part(selected);p.r=(p.r+1)%4;render()}
+$('edit').onclick=()=>{
+ const p=part(selected)
+ $('kind').textContent=symbols[p.t][0];$('tag').value=p.name;$('note').value=p.note;$('props').showModal()
+}
+$('props').querySelector('form').onsubmit=()=>{record();Object.assign(part(selected),{name:$('tag').value,note:$('note').value});render()}
+$('titleField').onchange=e=>{record();doc.title=e.target.value.trim()||'Новая схема';render()}
+document.onkeydown=e=>{
+ if(e.target.matches('input')||$('props').open)return
+ if(e.key==='Escape')reset()
+ if(e.key==='Delete')$('removeBtn').click()
+ if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+}
+function replaceDoc(next){record();doc=next;reset();$('fit').click()}
+$('blank').onclick=()=>replaceDoc({title:'Новая схема',parts:[],wires:[]})
+function download(data,ext,type){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([data],{type}));a.download=doc.title+'.'+ext;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+$('save').onclick=()=>download(snapshot(),'json','application/json')
+$('exportBtn').onclick=()=>{
+ render(true)
+ const svg=sheet.cloneNode(true);render()
+ svg.setAttribute('viewBox','0 0 1000 700');svg.querySelector('#dots').remove()
+ download(new XMLSerializer().serializeToString(svg),'svg','image/svg+xml')
+}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ e.target.value=''
+ try{
+ const d=JSON.parse(await f.text()),ids=new Map()
+ if(typeof d.title!=='string'||!Array.isArray(d.parts)||!Array.isArray(d.wires)||d.parts.length>2000||d.wires.length>5000)throw Error()
+ for(const p of d.parts){
+ if(!Number.isSafeInteger(p.id)||p.id<0||ids.has(p.id)||!Number.isInteger(p.t)||!symbols[p.t]||![0,1,2,3].includes(p.r)||![p.x,p.y].every(Number.isFinite)||typeof p.name!=='string'||typeof p.note!=='string')throw Error()
+ ids.set(p.id,p.t)
+ }
+ const valid=(id,n)=>ids.has(id)&&(n===0||n===1&&ids.get(id)!==10)
+ if(!d.wires.every(w=>Array.isArray(w)&&w.length===4&&valid(w[0],w[1])&&valid(w[2],w[3])))throw Error()
+ replaceDoc(d)
+ }catch{alert('Не удалось открыть схему. Выберите JSON из Electroplan.')}
+}
+view();render()
+</script></html>
