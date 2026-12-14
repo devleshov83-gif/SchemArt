@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Electroplan · Редактор схем</title>
+<title>SchemArt · Редактор схем</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#1b3245;font:14px system-ui;display:flex;flex-direction:column;height:100dvh}
 header,nav,footer,button{display:flex;align-items:center;gap:8px}header{background:#102637;color:white;padding:13px 20px;flex-wrap:wrap}
@@ -20,9 +20,9 @@ footer{font-size:12px;color:#51697b;border-top:1px solid #dae4ed}#count{margin-l
 #hint{white-space:normal}#zoom{margin-left:auto}dialog{border:none;border-radius:14px;color:inherit;padding:24px}dialog input{display:block;margin:6px 0 16px}dialog::backdrop{background:#10263766}
 @media(max-width:760px){header{padding:7px}b{font-size:16px;margin:0}header input{max-width:none;width:45%}main{flex-direction:column}aside{width:100%;display:flex;flex-shrink:0;padding:4px}aside button{width:auto}h3,#count{display:none}nav{padding:6px}button{font-size:13px;padding:7px}}
 </style>
-<header><b><i>ϟ</i> Electroplan</b><input id="titleField" aria-label="Название схемы" maxlength="60">
+<header><b><i>ϟ</i> SchemArt</b><input id="titleField" aria-label="Название схемы" maxlength="60">
 <button id="blank">Новая</button><button id="load">Открыть</button><input id="file" type="file" accept=".json" hidden>
-<button id="exportBtn">Экспорт SVG</button><button id="save">↓ Сохранить</button><a id="source" style="color:white;font-size:12px" download href="electroplan.zip" hidden>Скачать программу</a></header>
+<button id="exportBtn">Экспорт SVG</button><button id="save">↓ Сохранить</button><a id="source" style="color:white;font-size:12px" download href="SchemArt.zip" hidden>Скачать программу</a></header>
 <nav><button id="undo" title="Отменить">↶</button><button id="redo" title="Повторить">↷</button>
 <button id="selectBtn">↖ Выбор</button><button id="edit">Свойства</button><button id="rotate">↻ 90°</button><button id="removeBtn">Удалить</button>
 <button id="zoom">−</button><button id="fit" title="Весь лист"></button><button id="plus">+</button></nav>
@@ -38,7 +38,7 @@ footer{font-size:12px;color:#51697b;border-top:1px solid #dae4ed}#count{margin-l
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
-if(location.protocol.startsWith("http")) $("source").hidden=false
+if(location.protocol.startsWith("http")) fetch("SchemArt.zip",{method:"HEAD"}).then(response=>{if(response.ok) $("source").hidden=false}).catch(()=>{})
 const symbols=[
  ['Автомат','QF','M-40 0H-15L14 -19M15 0H40M10 -5L20 5M10 5L20 -5M-10 -4V-17H-2'],
  ['Предохранитель','FU','M-40 0H40M-18 -9H18V9H-18Z'],
@@ -206,7 +206,7 @@ $('file').onchange=async e=>{
  const valid=(id,n)=>ids.has(id)&&(n===0||n===1&&ids.get(id)!==10)
  if(!d.wires.every(w=>Array.isArray(w)&&w.length===4&&valid(w[0],w[1])&&valid(w[2],w[3])))throw Error()
  replaceDoc(d)
- }catch{alert('Не удалось открыть схему. Выберите JSON из Electroplan.')}
+ }catch{alert('Не удалось открыть схему. Выберите JSON из SchemArt.')}
 }
 view();render()
 </script></html>
