@@ -39,9 +39,9 @@ textarea{width:100%;height:30vh;font:13px monospace}
 #changes{white-space:pre-wrap;max-height:30vh;overflow:auto}
 </style>
 <header><b><i>ϟ</i> SchemArt</b><input id="titleField" aria-label="Название схемы" maxlength="60">
-<button id="blank">Новая</button><button id="load">Открыть</button><input id="file" type="file" accept=".json" hidden>
+<button id="blank">Новая</button><button id="load" title="Открыть проект или библиотеку. Можно перетащить файл в окно.">Открыть</button><input id="file" type="file" accept=".json" hidden>
 <button id="exportBtn">Экспорт SVG</button><button id="save">↓ Сохранить</button><a id="source" style="color:white;font-size:12px" download href="SchemArt.zip" hidden>Скачать программу</a></header>
-<nav id="tabs"><button>Схема</button><button>Шкаф</button><button>Библиотека</button><button>Спецификация</button><button>ИИ · JSON</button></nav>
+<nav id="tabs"><button>Схема</button><button>Шкаф</button><button>Библиотека</button><button>Спецификация</button></nav>
 <nav><button id="undo" title="Отменить">↶</button><button id="redo" title="Повторить">↷</button>
 <button id="selectBtn">↖ Выбор</button><button id="edit">Свойства</button><button id="rotate">↻ 90°</button><button id="removeBtn">Удалить</button>
 <button id="zoom">−</button><button id="fit" title="Весь лист"></button><button id="plus">+</button></nav>
@@ -231,7 +231,7 @@ function download(data,ext,type){
  a.href=URL.createObjectURL(new Blob([data],{type}));a.download=doc.title+'.'+ext;a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-$('save').onclick=()=>download(snapshot(),'json','application/json')
+$('save').onclick=()=>download(snapshot(),'schemart.json','application/json')
 $('exportBtn').onclick=()=>{
  render(true)
  const svg=sheet.cloneNode(true);render()
@@ -239,16 +239,40 @@ $('exportBtn').onclick=()=>{
  download(new XMLSerializer().serializeToString(svg),'svg','image/svg+xml')
 }
 $('load').onclick=()=>$('file').click()
-$('file').onchange=async e=>{
- const f=e.target.files[0];if(!f)return
- e.target.value=''
+async function openFile(file){
+ if(!file || $('props').open)return
  try{
- if(f.size>5000000)throw Error('Файл больше 5 МБ')
- const d=JSON.parse(await f.text())
- const next=Model.validate(d.version===undefined?{...empty(),title:d.title,parts:d.parts,wires:d.wires}:d)
- tab=0;replaceDoc(next)
- }catch(error){alert('Не удалось открыть схему. '+error.message)}
+   if(file.size>5000000)throw Error('Файл больше 5 МБ')
+   const data=JSON.parse(await file.text())
+   if(Array.isArray(data.commands)){
+     if('parts' in data)throw Error('В одном файле нельзя объединять проект и пакет команд')
+     const next=Model.apply(doc,data)
+     const labels={model:'Модель',symbol:'Символ',wire:'Провод',place:'Размещение'}
+     const summary=data.commands.slice(0,8).map(c=>labels[c.op]+' · '+JSON.stringify(c.value).slice(0,100))
+     if(data.commands.length>8)summary.push('…')
+     if(!confirm('Применить изменения к текущему проекту? Операций — '+data.commands.length+'\n'+summary.join('\n')))return
+     tab=data.commands.every(c=>c.op==='model')?2:0
+     pick=null;replaceDoc(next)
+     return
+   }
+   const next=Model.validate(data.version===undefined?{...empty(),title:data.title,parts:data.parts,wires:data.wires}:data)
+   tab=0;pick=null;replaceDoc(next)
+ }catch(error){alert('Не удалось открыть файл. '+error.message)}
 }
+$('file').onchange=e=>{
+ const file=e.target.files[0]
+ e.target.value=''
+ openFile(file)
+}
+document.addEventListener('dragover',e=>{
+ if(e.dataTransfer.types.includes('Files'))e.preventDefault()
+})
+document.addEventListener('drop',e=>{
+ if(!e.dataTransfer.types.includes('Files'))return
+ e.preventDefault()
+ if(e.dataTransfer.files.length!==1)return alert('Откройте один файл проекта')
+ openFile(e.dataTransfer.files[0])
+})
 </script>
 <script src="views.js"></script>
 <script>

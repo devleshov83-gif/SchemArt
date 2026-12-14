@@ -1,25 +1,16 @@
-const DEMO={
-  "version": 1,
-  "commands": [
-    {"op":"model","value":{"id":"Демо-реле 18","t":4,"width":18}},
-    {"op":"symbol","value":{"id":100,"t":4,"name":"K2","model":"Демо-реле 18","note":"Катушка","x":430,"y":110,"r":0}},
-    {"op":"symbol","value":{"id":101,"t":2,"name":"K2","model":"Демо-реле 18","note":"Контакт","x":650,"y":110,"r":0}},
-    {"op":"place","value":{"name":"K2","row":0,"x":40}}
-  ]
-}
 const panel=$('panel')
 const tabs=[...$('tabs').children]
 tabs.forEach((b,i)=>b.onclick=()=>{tab=i;pick=null;reset()})
 function renderPanel(){
  tabs.forEach((b,i)=>b.classList.toggle('active',i===tab))
- document.querySelector('main').hidden=!tab?false:true
+ document.querySelector('main').hidden=!!tab
  panel.hidden=!tab
  document.querySelector('footer').hidden=!!tab
  for(const id of ['selectBtn','edit','rotate','removeBtn','zoom','fit','plus','exportBtn'])$(id).hidden=!!tab
- if(!tab)return
+ if(!tab){panel.replaceChildren();return}
  panel.innerHTML='<article></article>'
  const area=panel.firstChild
- ;[null,cabinet,catalog,bom,assistantView][tab](area)
+ ;[null,cabinet,catalog,bom][tab](area)
 }
 function commitBatch(commands){
  try{
@@ -81,7 +72,7 @@ function catalog(area){
  <label>Символ<select id="type">${symbols.slice(0,10).map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label>
  <label>Ширина, мм<input id="widthMm" type="number" min="1" max="400" required></label><button>Добавить</button></form>
  <table><tr><th>Модель</th><th>Символ</th><th>Ширина</th></tr>${doc.models.map(m=>`<tr><td>${escapeText(m.id)}</td><td>${symbols[m.t][0]}</td><td>${m.width} мм</td></tr>`).join('')}</table>
- <p>Передать библиотеку можно через JSON. В другом проекте вставьте файл во вкладке «ИИ · JSON».</p><button id="librarySave">Скачать библиотеку</button>`
+ <p>Передать библиотеку можно через JSON. В другом проекте нажмите «Открыть» и выберите файл библиотеки.</p><button id="librarySave">Скачать библиотеку</button>`
  $('librarySave').disabled=!doc.models.length
  $('librarySave').onclick=()=>download(JSON.stringify({version:1,commands:doc.models.map(value=>({op:'model',value}))},null,2),'library.json','application/json')
  area.querySelector('form').onsubmit=e=>{
@@ -97,24 +88,4 @@ function bom(area){
    const l=doc.layout.find(l=>l.name===i.name)
    return `<tr><td>${escapeText(i.name)}</td><td>${symbols[i.t][0]}${i.t===4&&!i.coil?' (нет катушки)':''}</td><td>${escapeText(i.model||'Базовая')}</td><td>${i.count}</td><td>${l?l.row+1+' · '+l.x+' мм':'—'}</td></tr>`
  }).join('')}</table><p>Каждая строка соответствует одному устройству. Узлы соединений исключены. Катушки и контакты с одинаковым обозначением объединены.</p>`
-}
-let draft=JSON.stringify(DEMO,null,2)
-function assistantView(area){
- area.innerHTML=`<h2>Импорт команд ИИ</h2><p>Вставьте пакет JSON от внешнего помощника или содержимое файла библиотеки. Проверка выполняется на компьютере. Проект не отправляется в сеть.</p>
- <textarea id="batch" aria-label="Команды JSON" spellcheck="false"></textarea>
- <button id="previewBatch">Проверить</button><button id="applyBatch" disabled>Применить</button>
- <pre id="changes"></pre>`
- const input=$('batch'),apply=$('applyBatch'),out=$('changes')
- input.value=draft
- input.oninput=()=>{draft=input.value;apply.disabled=true;out.textContent=''}
- $('previewBatch').onclick=()=>{
-   apply.disabled=true
-   try{
-     const batch=JSON.parse(input.value), next=Model.apply(doc,batch)
-     out.className=''
-     out.textContent='Устройств после применения · '+Model.devices(next).size+'\n'+batch.commands.map(c=>({model:'Добавить модель',symbol:'Добавить символ',wire:'Соединить',place:'Разместить или переместить'})[c.op]+' '+JSON.stringify(c.value)).join('\n')
-     apply.disabled=false
-     apply.onclick=()=>{record();doc=next;tab=1;pick=null;reset()}
-   }catch(e){out.className='danger';out.textContent=e.message}
- }
 }
