@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "model": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 48,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400
+        }
+      },
+      "required": [
+        "id",
+        "t",
+        "width"
+      ]
+    },
+    "symbol": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "t": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 700
+        },
+        "r": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 48,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      },
+      "required": [
+        "id",
+        "t",
+        "x",
+        "y",
+        "r",
+        "name",
+        "note"
+      ],
+      "if": {
+        "properties": {
+          "t": {
+            "maximum": 9
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 16,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          }
+        }
+      }
+    },
+    "wire": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ],
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "place": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 399
+        }
+      },
+      "required": [
+        "name",
+        "row",
+        "x"
+      ]
+    },
+    "command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "model"
+            },
+            "value": {
+              "$ref": "#/$defs/model"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "symbol"
+            },
+            "value": {
+              "$ref": "#/$defs/symbol"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "wire"
+            },
+            "value": {
+              "$ref": "#/$defs/wire"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "place"
+            },
+            "value": {
+              "$ref": "#/$defs/place"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ]
+        }
+      ]
+    },
+    "batch": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/command"
+          },
+          "maxItems": 500,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "version",
+        "commands"
+      ]
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 60,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/model"
+          },
+          "maxItems": 500
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/symbol"
+          },
+          "maxItems": 2000
+        },
+        "wires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/wire"
+          },
+          "maxItems": 5000
+        },
+        "layout": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/place"
+          },
+          "maxItems": 2000
+        }
+      },
+      "required": [
+        "version",
+        "title",
+        "models",
+        "parts",
+        "wires",
+        "layout"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/project"
+    },
+    {
+      "$ref": "#/$defs/batch"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "commands": [
+    {"op":"model","value":{"id":"Демо-реле 18","t":4,"width":18}},
+    {"op":"symbol","value":{"id":100,"t":4,"name":"K2","model":"Демо-реле 18","note":"Катушка","x":430,"y":110,"r":0}},
+    {"op":"symbol","value":{"id":101,"t":2,"name":"K2","model":"Демо-реле 18","note":"Контакт","x":650,"y":110,"r":0}},
+    {"op":"place","value":{"name":"K2","row":0,"x":40}}
+  ]
+}

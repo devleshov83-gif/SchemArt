@@ -19,10 +19,29 @@ section{flex:1;min-width:0;position:relative;background:#eef3f7;overflow:hidden}
 footer{font-size:12px;color:#51697b;border-top:1px solid #dae4ed}#count{margin-left:auto}
 #hint{white-space:normal}#zoom{margin-left:auto}dialog{border:none;border-radius:14px;color:inherit;padding:24px}dialog input{display:block;margin:6px 0 16px}dialog::backdrop{background:#10263766}
 @media(max-width:760px){header{padding:7px}b{font-size:16px;margin:0}header input{max-width:none;width:45%}main{flex-direction:column}aside{width:100%;display:flex;flex-shrink:0;padding:4px}aside button{width:auto}h3,#count{display:none}nav{padding:6px}button{font-size:13px;padding:7px}}
+
+[hidden]{display:none!important}
+#tabs{padding:6px 16px}
+#tabs button{border:0}
+#panel{flex:1;overflow:auto;background:#eef3f7;padding:20px}
+#panel article{max-width:980px;margin:auto;background:white;border:1px solid #d5e0e7;border-radius:12px;padding:20px}
+#panel svg{width:100%;min-width:560px;display:block}
+#panel table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:12px;border-bottom:1px solid #e0e9ef}
+#panel button{display:inline-flex;margin:3px}
+select,textarea{font:inherit;padding:8px;border-radius:6px;border:1px solid #bdcdd7;max-width:100%}
+textarea{width:100%;height:30vh;font:13px monospace}
+#panel form{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+#panel label>*{display:block;margin-top:6px}
+#panel p{line-height:1.55;color:#496479}
+#panel [data-device]{cursor:pointer}
+#panel .danger{color:#aa3214}
+#changes{white-space:pre-wrap;max-height:30vh;overflow:auto}
 </style>
 <header><b><i>ϟ</i> SchemArt</b><input id="titleField" aria-label="Название схемы" maxlength="60">
 <button id="blank">Новая</button><button id="load">Открыть</button><input id="file" type="file" accept=".json" hidden>
 <button id="exportBtn">Экспорт SVG</button><button id="save">↓ Сохранить</button><a id="source" style="color:white;font-size:12px" download href="SchemArt.zip" hidden>Скачать программу</a></header>
+<nav id="tabs"><button>Схема</button><button>Шкаф</button><button>Библиотека</button><button>Спецификация</button><button>ИИ · JSON</button></nav>
 <nav><button id="undo" title="Отменить">↶</button><button id="redo" title="Повторить">↷</button>
 <button id="selectBtn">↖ Выбор</button><button id="edit">Свойства</button><button id="rotate">↻ 90°</button><button id="removeBtn">Удалить</button>
 <button id="zoom">−</button><button id="fit" title="Весь лист"></button><button id="plus">+</button></nav>
@@ -32,9 +51,11 @@ footer{font-size:12px;color:#51697b;border-top:1px solid #dae4ed}#count{margin-l
 <rect width="1000" height="700" fill="white"/><rect width="1000" height="700" fill="url(#grid)" id="dots"/>
 <g id="drawing" font-family="Arial,sans-serif" fill="#142e41" text-anchor="middle" stroke-linecap="round"></g>
 </svg></section></main>
+<div id="panel" hidden></div>
 <footer><span id="hint"></span><span id="count"></span></footer>
 <dialog id="props"><form method="dialog"><strong id="kind"></strong><p><label>Обозначение<input id="tag" maxlength="16" required></label></p>
-<label>Описание<input id="note" maxlength="32"></label><button>Применить</button></form></dialog>
+<label>Модель <select id="deviceModel"></select></label><p></p><label>Описание<input id="note" maxlength="32"></label><button>Применить</button></form></dialog>
+<script src="model.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
@@ -58,7 +79,9 @@ const example={title:'Релейное управление · 24 В',parts:[
  [10,510,250,'',''],[10,710,250,'',''],[10,350,250,'',''],[10,870,250,'','']
 ].map(([t,x,y,name,note],id)=>({id,t,x,y,name,note,r:0})),
  wires:[[0,1,1,0],[1,1,11,0],[11,0,2,0],[2,1,9,0],[9,0,3,0],[3,1,10,0],[10,0,4,0],[4,1,12,0],[12,0,5,0],[9,0,6,0],[10,0,6,1],[11,0,7,0],[7,1,8,0],[12,0,8,1]]}
-let doc=example, past=[],future=[],selected=null,wire=null,tool=null,start=null,drag=null,scale=1,cx=500,cy=350
+let tab=0, pick=null
+const empty=()=>({version:1,models:[],layout:[],parts:[],wires:[],title:'Новая схема'})
+let doc=Model.validate({...empty(),...example}), past=[],future=[],selected=null,wire=null,tool=null,start=null,drag=null,scale=1,cx=500,cy=350
 const sheet=$('sheet'), snap=x=>Math.round((x-10)/20)*20+10
 const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const part=id=>doc.parts.find(p=>p.id===id)
@@ -83,6 +106,7 @@ symbols.forEach(([label,,path],t)=>{
  $('library').append(btn)
 })
 function render(clean=false){
+ if(!clean) renderPanel()
  let html=doc.wires.map((w,i)=>`<g data-wire="${i}" fill="none"><path d="${line(w)}" stroke="${!clean&&wire===i?'#ef7519':'#087b70'}" stroke-width="3"/>${clean?'':'<path d="'+line(w)+'" stroke="transparent" stroke-width="16"/>'}</g>`).join('')
  for(const p of doc.parts){
  const node=p.t===10, active=!clean&&selected===p.id
@@ -121,6 +145,9 @@ sheet.onpointerdown=e=>{
  if(e.button!==0)return
  const {x,y}=point(e), pin=e.target.dataset.pin, g=e.target.closest('[data-part]'),w=e.target.closest('[data-wire]')
  if(tool!==null){
+ if(doc.parts.some(p=>p.id===1e9))return alert("Исчерпан диапазон ID")
+ if(doc.parts.length>=2000)return alert('Лимит символов')
+
  if(x<40||x>960||y<50||y>650)return
  record()
  const id=1+Math.max(-1,...doc.parts.map(p=>p.id)),prefix=symbols[tool][1]
@@ -133,7 +160,7 @@ sheet.onpointerdown=e=>{
  if(!start)start=end
  else{
  const key=[...start,...end]
- if(start[0]!==end[0]&&!doc.wires.some(a=>String(a)===String(key)||String(a)===String([...end,...start]))){record();doc.wires.push(key)}
+ if(start[0]!==end[0]&&!doc.wires.some(a=>String(a)===String(key)||String(a)===String([...end,...start]))){if(doc.wires.length>=5000)return alert('Лимит проводов');record();doc.wires.push(key)}
  start=null
  }
  }else{
@@ -163,23 +190,42 @@ $('removeBtn').onclick=()=>{
  record()
  if(wire!==null)doc.wires.splice(wire,1)
  else{doc.parts=doc.parts.filter(p=>p.id!==selected);doc.wires=doc.wires.filter(w=>w[0]!==selected&&w[2]!==selected)}
+ const remaining=Model.devices(doc)
+ doc.layout=doc.layout.filter(l=>remaining.has(l.name))
  reset()
 }
 $('rotate').onclick=()=>{record();const p=part(selected);p.r=(p.r+1)%4;render()}
 $('edit').onclick=()=>{
  const p=part(selected)
+ const select=$('deviceModel')
+ select.replaceChildren(new Option('Базовая',''))
+ for(const m of doc.models)if(Model.family(m.t)===Model.family(p.t))select.add(new Option(m.id,m.id))
+ select.value=p.model||''
  $('kind').textContent=symbols[p.t][0];$('tag').value=p.name;$('note').value=p.note;$('props').showModal()
 }
-$('props').querySelector('form').onsubmit=()=>{record();Object.assign(part(selected),{name:$('tag').value,note:$('note').value});render()}
+$('props').querySelector('form').onsubmit=e=>{
+ const next=structuredClone(doc),p=next.parts.find(p=>p.id===selected),old=p.name
+ p.name=$('tag').value.trim();p.note=$('note').value
+ const model=$('deviceModel').value
+ for(const q of next.parts)if(q===p || (p.t!==10 && q.name===p.name && Model.family(q.t)===Model.family(p.t))){
+   if(model)q.model=model
+   else delete q.model
+ }
+ if(!next.parts.some(q=>q.name===old&&q.t!==10)){
+   next.layout=next.layout.filter(l=>l.name!==old||!next.layout.some(x=>x.name===p.name))
+   for(const l of next.layout)if(l.name===old)l.name=p.name
+ }
+ try{Model.validate(next);record();doc=next;render()}catch(error){e.preventDefault();alert(error.message)}
+}
 $('titleField').onchange=e=>{record();doc.title=e.target.value.trim()||'Новая схема';render()}
 document.onkeydown=e=>{
- if(e.target.matches('input')||$('props').open)return
- if(e.key==='Escape')reset()
+ if(e.target.matches('input,textarea,select')||$('props').open)return
+ if(e.key==='Escape'){pick=null;reset()}
  if(e.key==='Delete')$('removeBtn').click()
  if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
 }
 function replaceDoc(next){record();doc=next;reset();$('fit').click()}
-$('blank').onclick=()=>replaceDoc({title:'Новая схема',parts:[],wires:[]})
+$('blank').onclick=()=>replaceDoc({...empty(),models:doc.models})
 function download(data,ext,type){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([data],{type}));a.download=doc.title+'.'+ext;a.click()
@@ -197,16 +243,14 @@ $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
  e.target.value=''
  try{
- const d=JSON.parse(await f.text()),ids=new Map()
- if(typeof d.title!=='string'||!Array.isArray(d.parts)||!Array.isArray(d.wires)||d.parts.length>2000||d.wires.length>5000)throw Error()
- for(const p of d.parts){
- if(!Number.isSafeInteger(p.id)||p.id<0||ids.has(p.id)||!Number.isInteger(p.t)||!symbols[p.t]||![0,1,2,3].includes(p.r)||![p.x,p.y].every(Number.isFinite)||typeof p.name!=='string'||typeof p.note!=='string')throw Error()
- ids.set(p.id,p.t)
- }
- const valid=(id,n)=>ids.has(id)&&(n===0||n===1&&ids.get(id)!==10)
- if(!d.wires.every(w=>Array.isArray(w)&&w.length===4&&valid(w[0],w[1])&&valid(w[2],w[3])))throw Error()
- replaceDoc(d)
- }catch{alert('Не удалось открыть схему. Выберите JSON из SchemArt.')}
+ if(f.size>5000000)throw Error('Файл больше 5 МБ')
+ const d=JSON.parse(await f.text())
+ const next=Model.validate(d.version===undefined?{...empty(),title:d.title,parts:d.parts,wires:d.wires}:d)
+ tab=0;replaceDoc(next)
+ }catch(error){alert('Не удалось открыть схему. '+error.message)}
 }
+</script>
+<script src="views.js"></script>
+<script>
 view();render()
 </script></html>
