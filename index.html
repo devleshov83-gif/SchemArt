@@ -15,7 +15,9 @@ aside button{width:100%;border:0;justify-content:start;padding:6px;gap:12px}
 h3{font-size:11px;color:#597286;text-transform:uppercase;letter-spacing:1.3px;margin:17px 6px 6px}
 section{flex:1;min-width:0;position:relative;background:#eef3f7;overflow:hidden}
 #sheet{width:100%;height:100%;touch-action:none;user-select:none;display:block}
-[data-part]{cursor:move}[data-wire],[data-pin]{cursor:pointer}[data-pin]:hover{fill:#13cc9d;stroke-width:5}
+[data-part]{cursor:move}[data-wire],[data-pin]{cursor:pointer}[data-pin]:hover+.pinDot{fill:#13cc9d}
+.pinDot{pointer-events:none;stroke:#087b70;stroke-width:1.3;vector-effect:non-scaling-stroke}
+[data-pin]{pointer-events:all;fill:transparent}
 footer{font-size:12px;color:#51697b;border-top:1px solid #dae4ed}#count{margin-left:auto}
 #hint{white-space:normal}#zoom{margin-left:auto}dialog{border:none;border-radius:14px;color:inherit;padding:24px}dialog input{display:block;margin:6px 0 16px}dialog::backdrop{background:#10263766}
 @media(max-width:760px){header{padding:7px}b{font-size:16px;margin:0}header input{max-width:none;width:45%}main{flex-direction:column}aside{width:100%;display:flex;flex-shrink:0;padding:4px}aside button{width:auto}h3,#count{display:none}nav{padding:6px}button{font-size:13px;padding:7px}}
@@ -23,9 +25,37 @@ footer{font-size:12px;color:#51697b;border-top:1px solid #dae4ed}#count{margin-l
 [hidden]{display:none!important}
 #tabs{padding:6px 16px}
 #tabs button{border:0}
+#drafts{margin-left:auto;font-size:13px;color:#006654}
+#drafts.error{color:#a72812;background:#fff1e9}
+#recovery{width:min(560px,94vw)}
+#recovery h2{margin:0}
+#recovery p{line-height:1.5;color:#496479}
+#draftList>div{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #dae4ed}
+#draftList span{flex:1;overflow-wrap:anywhere}
+#draftList small{display:block;color:#526b80;margin-top:4px}
+#closeDrafts{margin:12px 0 0 auto}
 #panel{flex:1;overflow:auto;background:#eef3f7;padding:20px}
 #panel article{max-width:980px;margin:auto;background:white;border:1px solid #d5e0e7;border-radius:12px;padding:20px}
-#panel svg{width:100%;min-width:560px;display:block}
+#panel article.cab{max-width:1600px}
+#panel .cab .primary{background:#08786f;color:white}
+.cab input[type=number]{width:88px}
+.cabGrid{display:grid;grid-template-columns:244px minmax(0,1fr);gap:20px}
+#rails,#ducts{width:100%;padding:10px;background:#eef5f8}
+#rails summary{cursor:pointer;color:#12695e}
+#rows>div,#channels>div{flex-wrap:wrap;display:flex;align-items:end;gap:12px;padding:5px}
+#tray,.cabList{max-height:28vh;overflow:auto;margin-top:8px}
+#panel .cabList{max-height:20vh}
+.cabList:empty::after{content:"Нет устройств";color:#617985}
+#panel .cabGrid h4{margin:12px 0 2px;color:#31546a}
+#panel #mount select{max-width:100%}
+#panel .cabList button[hidden]{display:none}
+#panel #mount{margin-top:10px}
+#panel #tray button,#panel .cabList button{display:block;width:96%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+#tray small,.cabList small{display:block;color:#496479}
+#cabSearch,#position select{width:100%}
+#panel .cab #board{min-width:0;max-height:72vh}
+#panel #simNets select,#simMode{width:100%}
+#panel #board{touch-action:none;user-select:none;cursor:crosshair;width:100%;min-width:560px;display:block}
 #panel table{width:100%;border-collapse:collapse;text-align:left}
 td,th{padding:12px;border-bottom:1px solid #e0e9ef}
 #panel button{display:inline-flex;margin:3px}
@@ -37,29 +67,167 @@ textarea{width:100%;height:30vh;font:13px monospace}
 #panel [data-device]{cursor:pointer}
 #panel .danger{color:#aa3214}
 #changes{white-space:pre-wrap;max-height:30vh;overflow:auto}
+
+#sheet{background:white}
+#recovery{width:min(880px,95vw);padding:32px}
+#recovery::backdrop{background:#102637ed}
+#draftList{max-height:46vh;overflow:auto}
+#draftList>div:hover{background:#f2faf8}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.primary{background:#087b70;color:white}
+#lettering{width:min(350px,94vw)}
+#lettering label,#lettering input{display:block;width:100%;margin:6px 0 14px}
+#lettering h3{margin-top:0}
+#props{width:98vw;max-width:98vw;height:96dvh;max-height:96dvh;padding:18px}
+#props form{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;height:100%}
+#props form>div:first-child{overflow:auto;padding-right:5px}
+#studio.coding>:not(:first-child):not(#programBox){display:none}
+#cycleLog{margin:12px 0;padding:10px;background:white;border:1px solid #d5e0e7;border-radius:6px}
+#cycleRows{max-height:150px;overflow:auto;line-height:1.75;font-variant-numeric:tabular-nums}
+#cycleRows>div{border-bottom:1px solid #eef2f6}
+#programBox{overflow:auto;padding:8px}
+#programCode{width:100%;height:28vh;background:#102637;color:#b1f5df;font:16px/1.6 Consolas,monospace}
+#logicInputs,#logicOutputs{display:flex;flex-wrap:wrap;gap:6px}
+#logicOutputs span{border:1px solid #d5e0e7;border-radius:6px;padding:7px}
+#logicOutputs .active{background:#08786f;color:white}
+#studio{display:flex;flex-direction:column;min-height:0}
+#studio .actions{margin:6px 0;align-items:center}
+#studio input{display:inline;margin:0}
+#studio button,#studio select,#studio input{padding:6px 8px}
+#pad,#pad *{-webkit-user-select:none;user-select:none}
+#pad [data-i]{cursor:move}
+#pad [data-grip]{cursor:crosshair}
+#pad [data-anchor]{cursor:grab}
+#props.wide form{grid-template-columns:1fr}
+#props.wide form>div:first-child{display:none}
+@media(max-width:720px){#studio{height:85vh}}
+#props input{max-width:100%}
+#ports input{width:100%}
+#pad{width:100%;flex:1;min-height:220px;border:1px solid #bed1da;touch-action:none;cursor:crosshair;background:radial-gradient(#dce6ec 1px,transparent 1px) 50% 50%/12px 12px}
+#props small{color:#526b80}
+@media(max-width:720px){#props form{display:block}}
+#pinList{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+#pinList button{padding:4px 7px}
+#startPin{background:#dcf6f2;color:#006654;margin:6px 0}
+#props form>div:first-child{grid-column:2;grid-row:1}
+#studio{grid-column:1;grid-row:1}
+#props form{grid-template-columns:minmax(0,1fr) 245px}
+#props.wide form{grid-template-columns:minmax(0,1fr)}
+#props #penBar{margin:0}
+
+#panel article:has(#deviceBrowser){max-width:1440px}
+#deviceBrowser h2{margin:0 auto 0 0}
+.catalogGrid{display:grid;grid-template-columns:170px minmax(220px,1fr) minmax(265px,37%);border:1px solid #d6e2e9;border-radius:9px;overflow:hidden}
+.catalogGrid>div{padding:12px;min-width:0}
+#sources{background:#f4f7fa}
+#panel #sources button,#panel #deviceRows button,#deviceRows>div{display:flex;width:100%;justify-content:space-between;border:0;margin:0;text-align:left;padding:12px 8px;white-space:normal;overflow-wrap:anywhere}
+#deviceRows{height:clamp(270px,48vh,620px);overflow:auto;border-inline:1px solid #d6e2e9}
+#deviceRows>div{color:#526b80;font-size:13px}
+#stepDialog canvas,#devicePreview img{display:block;max-width:100%;max-height:42vh;margin:12px auto;object-fit:contain}
+#stepDialog small{display:block;margin-top:12px;color:#496479}
+#devicePreview img{max-height:150px}
+#devicePreview{overflow:hidden;overflow-wrap:anywhere}
+#devicePreview svg{width:100%;height:clamp(140px,26vh,370px);min-width:0;display:block;overflow:hidden;margin:8px 0}
+@media(max-width:900px){.catalogGrid{grid-template-columns:1fr 1fr}#sources{grid-column:1/-1}#panel #sources button{display:inline-flex;width:auto}}
+#fileMenu{position:relative}
+#fileMenu summary{cursor:pointer;list-style:none;background:#203b4e;padding:9px 15px;border-radius:6px}
+#fileMenu>div{position:absolute;top:110%;left:0;z-index:30;background:white;color:#142e41;padding:6px;border-radius:8px;box-shadow:0 6px 28px #10263744;width:250px}
+#fileMenu button{width:100%;background:white;border:0;justify-content:space-between}
+#fileMenu button:hover,#fileMenu button:focus{background:#def6f1}
+#fileMenu small{color:#526b80}
+#fileMenu hr{border:0;border-top:1px solid #dae4ed}
+#draftList svg{width:152px;height:86px;flex:none;border:1px solid #dae4ed;background:white;border-radius:5px;cursor:pointer}
+#variants{padding:3px 4px 5px 18px;background:#eff8f7;border-left:3px solid #087b70}
+[data-caption]{cursor:move;pointer-events:bounding-box}
+[data-caption]:hover{fill:#cd5200}
+aside button[data-symbol]{white-space:normal;text-align:left;line-height:1.25}aside button svg{flex:none}
+.ledSettings label{display:block;font-size:12px;margin:6px 0}
+.ledSettings select{display:block;width:100%;margin:3px 0;padding:5px}
+#ledTool{white-space:normal;text-align:left}
+#variants.ledSettings{padding:6px 10px 10px}
+#variants.ledSettings button{justify-content:center}
 </style>
-<header><b><i>ϟ</i> SchemArt</b><input id="titleField" aria-label="Название схемы" maxlength="60">
-<button id="blank">Новая</button><button id="load" title="Открыть проект или библиотеку. Можно перетащить файл в окно.">Открыть</button><input id="file" type="file" accept=".json" hidden>
-<button id="exportBtn">Экспорт SVG</button><button id="save">↓ Сохранить</button><a id="source" style="color:white;font-size:12px" download href="SchemArt.zip" hidden>Скачать программу</a></header>
-<nav id="tabs"><button>Схема</button><button>Шкаф</button><button>Библиотека</button><button>Спецификация</button></nav>
+<header><b><i>ϟ</i> SchemArt</b>
+<details id="fileMenu"><summary>Файл ▾</summary><div>
+<button id="blank">Новый проект</button><button id="load">Открыть… <small>Ctrl+O</small></button><button id="recent">Недавние проекты</button><hr>
+<button id="saveMenu">Сохранить <small>Ctrl+S</small></button><button id="saveAs">Сохранить как… <small>Ctrl+Shift+S</small></button><hr>
+<button id="pdfBtn">Экспорт в PDF</button><button id="pngBtn">Экспорт в PNG</button>
+<button id="dxfBtn">Экспорт в AutoCAD (DXF)</button><button id="exportBtn">Экспорт в SVG</button></div></details>
+<input id="file" type="file" accept=".json" hidden><input id="titleField" aria-label="Название схемы" maxlength="60">
+<button id="save">Сохранить</button><a id="source" style="color:white;font-size:12px" download href="SchemArt.zip" hidden>Скачать программу</a></header>
+<nav id="tabs"><button>Схема</button><button>Шкаф</button><button id="doorTab">Дверца</button><button id="simTab">Эмулятор</button><button>Библиотека</button><button>Спецификация</button><button id="drafts" aria-live="polite">Черновики</button></nav>
 <nav><button id="undo" title="Отменить">↶</button><button id="redo" title="Повторить">↷</button>
-<button id="selectBtn">↖ Выбор</button><button id="edit">Свойства</button><button id="rotate">↻ 90°</button><button id="removeBtn">Удалить</button>
-<button id="zoom">−</button><button id="fit" title="Весь лист"></button><button id="plus">+</button></nav>
+<button id="selectBtn">↖ Выбор</button><button id="wireTool">Провод</button><button id="busTool">Шины A B C</button><button id="finishWire" hidden>Завершить</button><button id="autoWire" hidden>Автомаршрут</button><button id="edit">Свойства</button><button id="rotate">↻ 90°</button><button id="resetCaption" hidden>Вернуть подпись</button><button id="removeBtn">Удалить</button>
+<label id="settings">Сетка <select id="step"><option>1</option><option>2</option><option selected>5</option><option>10</option><option>20</option><option>50</option><option value="0">Нет</option></select> Размер <select id="size"><option>25%</option><option>50%</option><option selected>75%</option><option>100%</option><option>150%</option></select></label><button id="zoom">−</button><button id="fit" title="Весь лист"></button><button id="plus">+</button></nav>
 <main><aside id="library"></aside><section>
 <svg id="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700">
 <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#cbd8e1"/></pattern></defs>
-<rect width="1000" height="700" fill="white"/><rect width="1000" height="700" fill="url(#grid)" id="dots"/>
+<rect width="1000" height="700" fill="url(#grid)" id="dots"/>
 <g id="drawing" font-family="Arial,sans-serif" fill="#142e41" text-anchor="middle" stroke-linecap="round"></g>
 </svg></section></main>
 <div id="panel" hidden></div>
 <footer><span id="hint"></span><span id="count"></span></footer>
-<dialog id="props"><form method="dialog"><strong id="kind"></strong><p><label>Обозначение<input id="tag" maxlength="16" required></label></p>
-<label>Модель <select id="deviceModel"></select></label><p></p><label>Описание<input id="note" maxlength="32"></label><button>Применить</button></form></dialog>
+<dialog id="wireProps"><form method="dialog">
+<strong>Свойства проводника</strong>
+<p class="actions"><label>Цвет линии <input type="color" id="wireColor" value="#087b70" list="wireColors" style="display:inline-block;width:64px;height:34px;padding:2px;vertical-align:middle"></label>
+<button type="button" id="defaultWireColor">Сбросить цвет</button></p>
+<datalist id="wireColors"><option value="#087b70"></option><option value="#151515"></option><option value="#795039"></option><option value="#005bd1"></option><option value="#e32b28"></option><option value="#ff9200"></option><option value="#803cba"></option><option value="#777777"></option><option value="#009742"></option><option value="#f7cb00"></option></datalist>
+<p><label><input id="showWireLabel" type="checkbox" style="display:inline"> Подписывать марку и сечение</label></p>
+<p><label>Тип / марка проводника<input id="conductor" maxlength="48" placeholder="Введите марку"></label></p>
+<p><label>Сечение, мм²<input id="sectionMm" inputmode="decimal" maxlength="16" list="areas" placeholder="Не задано"></label>
+<datalist id="areas"><option value="0.5"></option><option value="0.75"></option><option value="1"></option><option value="1.5"></option><option value="2.5"></option><option value="4"></option><option value="6"></option><option value="10"></option><option value="16"></option><option value="25"></option><option value="35"></option><option value="50"></option></datalist></p>
+<div class="actions"><button class="primary">Применить</button><button type="button" id="cancelWire">Отмена</button></div>
+</form></dialog>
+<dialog id="props"><form method="dialog"><div><strong id="kind"></strong><p><label>Обозначение<input id="tag" maxlength="16" required></label></p>
+<label>Модель <select id="deviceModel"></select></label><p></p><label>Название / описание<input id="note" maxlength="32"></label>
+<div id="ports" hidden>Выводы сверху вниз через запятую. При смене порядка провода останутся на своих строках.
+<label>Слева<input id="leftPins" size="48"></label><label>Справа<input id="rightPins" size="48"></label></div>
+<p id="poleRow" hidden><label><span id="poleCaption"></span> <select id="poles"></select></label></p>
+<label id="breakerRow" hidden>Тип автомата<input id="breakerType" maxlength="48" placeholder="Маркировка автомата"></label>
+<label id="captionRow" hidden><input style="display:inline" id="showCaption" type="checkbox"> Подписи поверх своего рисунка</label>
+<div class="ledSettings" id="ledSettings" hidden></div>
+<p id="contactRow" hidden><label><span id="contactTitle"></span> <select id="contactState"></select></label></p>
+<label id="headType" hidden><input style="display:inline" id="mushroom" type="checkbox"> Грибовидный толкатель</label>
+<label>Размер, %<input type="number" min="10" max="400" id="factor" required></label>
+<div class="actions"><button class="primary" id="commitEdit">Применить</button><button type="button" id="cancelEdit">Отмена</button></div>
+<div id="pinTools"><h3>Электрические выводы</h3>
+<label>Имя вывода<input id="pinName" maxlength="12" value="DI1"></label>
+<button type="button" id="startPin">＋ Поставить вывод</button>
+<small>Щёлкните по рисунку. Для серии выводов номер увеличивается автоматически.</small>
+<div id="pinList"></div></div></div>
+<div id="studio"><div class="actions"><button type="button" id="drawingTab">Обозначение</button><button type="button" id="programTab">Программа эмуляции</button>
+<button type="button" id="fitPad">Вписать</button><button type="button" id="widePad">Развернуть</button><button class="primary" type="button" id="applyArt">Применить</button></div>
+<div class="actions" id="penBar"><button type="button" data-mode="move">↖ Выбор</button><button type="button" data-mode="line">╱ Линия</button><button type="button" data-mode="rect">▭ Прямоугольник</button><button type="button" data-mode="ellipse">○ Эллипс</button><button type="button" data-mode="text">Т Текст</button><button id="pinTool" type="button" data-mode="pin">＋ Вывод</button></div><div class="actions"><select id="pen" hidden><option id="pinOption" value="pin">Вывод</option><option value="move">Выбор и перенос</option><option value="text">Текст</option><option value="line">Линия</option><option value="rect">Прямоугольник</option><option value="ellipse">Эллипс</option></select>
+<button type="button" id="backShape">↶ Отмена</button><button type="button" id="redoArt">↷</button><button type="button" id="copyArt">Копия</button><button type="button" id="delArt">Удалить</button><button type="button" id="original">Сбросить</button></div>
+<div class="actions" id="textTools" hidden><input id="caption" placeholder="Надпись" maxlength="64"><label>Шрифт <input id="fontSize" type="number" min="3" max="80" value="12"></label><select id="angle"><option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></div>
+<section id="programBox" hidden>
+<p id="sfbHelp" hidden>УПП · SFB(разгон, замедление) в секундах. Разгон 1–30, замедление 0–30. Ноль — мгновенное снятие сигнала «Работа». Цифры в начале подписей 1–7 задают клеммы.</p><p id="diHelp">Одно правило на строку. И — &amp;&amp; · ИЛИ — || · НЕ — ! · скобки · 0 и 1 · // комментарий</p>
+<textarea id="programCode" spellcheck="false" maxlength="4096" placeholder="DO1 = DI1 &amp;&amp; !DI2"></textarea>
+<div class="actions"><button type="button" id="logicTest">Проверить</button><button type="button" id="logicLoad">Из библиотеки</button><button type="button" id="kosExample">КосМастер · ОО-6</button><button type="button" id="starterExample">УПП SFB</button><button type="button" id="logicExample">Учебный пример</button><strong id="logicMessage" aria-live="polite"></strong></div>
+<div id="kosTools" hidden><div class="actions"><button type="button" id="kosStart">Пробный пуск</button><button type="button" id="kosStep">+1 с</button><button type="button" id="kosReset">Сброс</button></div>
+<p id="cycleHelp">Учебные сигналы. DI4 — вода есть, DI1 — давление насоса есть, DI3 — бак полон. DO1 — впуск, DO2 — дренаж, DO6 — команда УПП. Пробный пуск имитирует исправные реле. Снимите DI8 для сброса аварии. Назначение клемм на установке требует сверки.</p><p id="oldHelp">01 · Учебная модель. Пробный пуск имитирует питание, нормальное давление, разрешение и команду пуска с учётом полярности. DI3 — полный бак, DI5 — превышение давления. Сброс аварии — снять пуск. Промывка после работы ВД через DO4 (1) или DO1 и DO2 (0).</p></div>
+<h3>Входы · нажмите для проверки</h3><div id="logicInputs"></div>
+<h3>Выходы</h3><div id="logicOutputs"></div>
+<details id="cycleLog" hidden open><summary>Журнал цикла · изменения выходов</summary><div id="cycleRows" aria-live="polite"></div></details>
+<p id="comHelp">Номера в скобках — позиции в редакторе. Для DI берётся предыдущий COM группы, для DO — единственный соседний COM. Без COM доступна только логическая проверка. Неназначенные выходы выключены.</p>
+<small>Только для эмулятора SchemArt. В контроллер код не загружается.</small></section>
+<svg id="pad" text-anchor="middle" font-family="Arial" fill="#142e41"></svg>
+<div><label><input type="checkbox" id="hideBase"> Скрыть исходный рисунок и подписи</label> <label><input type="checkbox" id="blue"> Синие линии</label></div>
+<small>Выбор — перетащите фигуру или её маркер. Зелёные точки — выводы. Щелчок по выводу и Delete — удалить. Колесо — масштаб. ПКМ — сдвиг поля. ЛКМ — рамка выбора.</small></div></form></dialog>
+<dialog id="recovery" aria-labelledby="draftHeading">
+<h2 id="draftHeading">SchemArt · Проекты</h2><div class="actions"><button class="primary" id="homeNew">Новый проект</button><button id="createShortcut">＋ Создать устройство</button><button id="homeOpen">Открыть файл</button><button id="homeExample">Учебный пример</button></div><strong>Недавние проекты</strong>
+<p>Черновики сохраняются на этом компьютере. Очистка локальных данных удалит их. Для постоянной копии сохраните проект в файл.</p>
+<div id="draftList"></div>
+<button id="closeDrafts" autofocus>Закрыть</button>
+</dialog>
 <script src="model.js"></script>
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
-if(location.protocol.startsWith("http")) fetch("SchemArt.zip",{method:"HEAD"}).then(response=>{if(response.ok) $("source").hidden=false}).catch(()=>{})
+const nativeInvoke=window.__TAURI__?.core?.invoke
+if(!nativeInvoke && location.protocol.startsWith("http")) fetch("SchemArt.zip",{method:"HEAD"}).then(response=>{if(response.ok) $("source").hidden=false}).catch(()=>{})
+const openContact='M-40 0H-15L15 -15M15 0H40'
+const closedContact='M-40 0H-15L15 0H40M15 -8V0'
 const symbols=[
  ['Автомат','QF','M-40 0H-15L14 -19M15 0H40M10 -5L20 5M10 5L20 -5M-10 -4V-17H-2'],
  ['Предохранитель','FU','M-40 0H40M-18 -9H18V9H-18Z'],
@@ -68,11 +236,73 @@ const symbols=[
  ['Катушка реле','K','M-40 0H-21V-14H21V14H-21V0M21 0H40'],
  ['Контактор','KM','M-40 0H-21V-14H21V14H-21V0M21 0H40M-21 14L21 -14'],
  ['Кнопка НО','SB','M-40 0H-14V-5M14 -5V0H40M-18 -12H18M0 -12V-25M-9 -25H9'],
- ['Кнопка НЗ','SB','M-40 0H-14V-5M14 -5V0H40M-18 -5H18M0 -5V-21M-9 -21H9'],
+ ['Кнопка НЗ','SB','M-40 0H-16L16 -10M16 -10V0H40M0 -5V-22M-10 -22H10'],
  ['Лампа','HL','M-40 0H-18A18 18 0 1 1 18 0A18 18 0 1 1 -18 0M18 0H40M-13 -13L13 13M-13 13L13 -13'],
  ['Клемма','X','M-40 0H-8A8 8 0 1 1 8 0A8 8 0 1 1 -8 0M8 0H40'],
- ['Узел','J','M-4 0A4 4 0 1 1 4 0A4 4 0 1 1 -4 0Z']
+ ['Узел','J','M-4 0A4 4 0 1 1 4 0A4 4 0 1 1 -4 0Z'],
+ ['Устройство','A','M-30 -22H30V22H-30ZM0 -22V22M-30 0H30'],
+ ['Автомат 3P','QF','M-38 -18h20l30 -12M14 -18h24M-38 0h20l30 -12M14 0h24M-38 18h20l30 -12M14 18h24'],
+ ['Двигатель 3~','M','M-25 0a25 25 0 1 0 50 0a25 25 0 1 0 -50 0M-11 12V-12L0 2 11 -12V12'],
+ ['Надпись','T','M-20 -8v-10h40v10M0 -18v36M-10 18h20'],
+ ['Переключатель ВКЛ/ВЫКЛ','SA',openContact+'M0 -8V-22M-9 -22H9'],
+ ['Электромагнитный клапан','YA','M-40 0H-20V-13H20V13H-20V0M20 0H40M-20 13L20 -13'],
+ ['Реле давления','SP',openContact+'M0 0V6M-10 6H10V26H-10ZM-4 22V10H4V16H-4'],
+ ['Реле сухого хода','K',openContact+'M-17 10H17V25H-17ZM-12 21L-5 15 3 21 11 15'],
+ ['Герконовый датчик уровня','SL',openContact+'M-23 -19H23A6 6 0 0 1 29 -13V1A6 6 0 0 1 23 7H-23A6 6 0 0 1 -29 1V-13A6 6 0 0 1 -23 -19ZM-13 18H13M-7 12V24H7V12Z'],
+ ['Сигнальная LED-лампа Ø22 мм','HL','M-40 0H-18A18 18 0 1 1 18 0A18 18 0 1 1 -18 0M18 0H40M-13 -13L13 13M-13 13L13 -13'],
+ ['Заземление','','M0 -26V0M-20 0H20M-13 7H13M-6 14H6'],
+ ['Защитное заземление PE','','M0 -26V0M-15 0H15M-10 6H10M-5 12H5M-20 0A20 20 0 1 1 20 0A20 20 0 1 1 -20 0']
 ]
+const ledColors={
+ yellow:['Жёлтая','#ffce21'],red:['Красная','#ff5151'],green:['Зелёная','#39cf79'],
+ blue:['Синяя','#4c9aff'],white:['Белая','#ffffff'],orange:['Оранжевая','#ff9329']
+}
+const ledDefault={color:'yellow',voltage:220,current:'AC'}
+let pendingLed=null
+function ledRating(led){
+ return led.voltage+' В '+led.current
+}
+function ledControls(box,initial){
+ box.innerHTML='<label>Цвет свечения<select class="lens"></select></label>'+
+   '<label>Напряжение, В<select class="volts"></select></label>'+
+   '<label>Род тока<select class="current"></select></label>'
+ const [lens,volts,current]=box.querySelectorAll('select')
+ for(const [key,[name]] of Object.entries(ledColors))lens.add(new Option(name,key))
+ for(const v of [6,12,24,36,48,110,127,220,230,380,400])volts.add(new Option(v,v))
+ for(const kind of ['AC','DC','AC/DC'])current.add(new Option(kind,kind))
+ lens.value=initial.color;volts.value=initial.voltage;current.value=initial.current
+ const read=()=>({color:lens.value,voltage:+volts.value,current:current.value})
+ const update=()=>{lens.style.borderLeft='12px solid '+ledColors[lens.value][1]}
+ update();lens.onchange=update
+ return read
+}
+function addLedTool(){
+ const btn=document.createElement('button')
+ btn.id='ledTool'
+ btn.innerHTML='<svg width="42" height="30" viewBox="-44 -30 88 60"><circle r="18" fill="#ffce21"/><path fill="none" stroke="currentColor" stroke-width="3" d="'+symbols[8][2]+'"/></svg>LED-лампа Ø22 ▾'
+ btn.onclick=()=>{
+   const close=btn.nextElementSibling?.id==='variants'
+   reset()
+   if(close)return
+   const menu=document.createElement('div')
+   menu.id='variants';menu.className='ledSettings'
+   const read=ledControls(menu,ledDefault)
+   const place=document.createElement('button')
+   place.className='primary';place.textContent='На схему'
+   place.onclick=()=>{
+     const led=read()
+     reset();pendingLed=led;tool=20;render()
+     $('hint').textContent=ledColors[led.color][0]+' LED-лампа · '+ledRating(led)+' · Щёлкните на схеме'
+   }
+   menu.append(place);btn.after(menu);menu.scrollIntoView({block:'nearest'})
+ }
+ $('library').append(btn)
+}
+let readLed
+function captionText(p,key){
+ return key==='note'&&p.led?[p.note,ledRating(p.led)].filter(Boolean).join(' · '):p[key]
+}
+
 const example={title:'Релейное управление · 24 В',parts:[
  [9,110,250,'X1','+24 В'],[0,270,250,'QF1','Автомат'],[7,430,250,'SB1','Стоп'],[6,610,250,'SB2','Пуск'],[4,790,250,'K1','24 В DC'],[9,930,250,'X2','0 В'],
  [2,610,390,'K1','Самоподхват'],[2,610,530,'K1','Индикация'],[8,790,530,'HL1','Работа'],
@@ -82,168 +312,587 @@ const example={title:'Релейное управление · 24 В',parts:[
 let tab=0, pick=null
 const empty=()=>({version:1,models:[],layout:[],parts:[],wires:[],title:'Новая схема'})
 let doc=Model.validate({...empty(),...example}), past=[],future=[],selected=null,wire=null,tool=null,start=null,drag=null,scale=1,cx=500,cy=350
-const sheet=$('sheet'), snap=x=>Math.round((x-10)/20)*20+10
+const sheet=$('sheet'), snap=x=>Math.round(x/gridStep())*gridStep()
 const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const part=id=>doc.parts.find(p=>p.id===id)
 const snapshot=()=>JSON.stringify(doc)
-function record(old=snapshot()){past.push(old);if(past.length>100)past.shift();future=[]}
-function reset(){selected=wire=tool=start=drag=null;render()}
-function historyStep(from,to){if(from.length){to.push(snapshot());doc=JSON.parse(from.pop());reset()}}
+function record(old=snapshot()){
+ past.push({json:old,draft});if(past.length>100)past.shift();future=[]
+ // Most handlers record the old state immediately before changing the document.
+ queueMicrotask(saveDraft)
+}
+const groupIds=new Set()
+let chosenPoles=null
+function reset(){pendingLed=null;selectedCaption=null;chosenPoles=null;$('variants')?.remove();route=null;drawingMode="";sheet.querySelector("#wirePreview")?.remove();groupIds.clear();pendingDevice=null;selected=wire=tool=start=drag=null;render()}
+function historyStep(from,to){
+ if(!from.length)return
+ to.push({json:snapshot(),draft})
+ const entry=from.pop()
+ doc=JSON.parse(entry.json);draft=entry.draft;pick=null;reset();saveDraft()
+}
 function terminal(p,n){
+ const [x,y]=rawPin(p,n),k=(p.size??100)/100
+ const dx=(x-p.x)*k,dy=(y-p.y)*k
+ return [p.x+[dx,-dy,-dx,dy][p.r],p.y+[dy,dx,-dy,-dx][p.r]]
+}
+function rawPin(p,n){
+ const anchor=p.anchors?.find(a=>a[0]===n)
+ if(anchor)return [p.x+anchor[1],p.y+anchor[2]]
+ if(p.t===11)return [p.x+(n<16?-90:90),p.y+30*(n%16)-(Math.max(p.left.length,p.right.length)-1)*15]
+ if(p.t===12)return [p.x+(n<3?-50:50),p.y+30*(n%3-(p.poles===2 ? .5 : 1))]
+ if(p.t===13)return n===3?[p.x,p.y+60]:[p.x-60,p.y+30*(n-(p.poles===2 ? .5 : 1))]
+ if(Model.isGround(p.t))return [p.x,p.y-26]
  const d=p.t===10?0:n?40:-40
- return [p.x+d*[1,0,-1,0][p.r],p.y+d*[0,1,0,-1][p.r]]
+ return [p.x+d,p.y]
 }
-function line([a,b,c,d]){
- const [x,y]=terminal(part(a),b), [u,v]=terminal(part(c),d)
- const vertical=part(a).t===10||part(c).t!==10&&part(a).r%2
- return 'M'+x+' '+y+(vertical?'V'+v+'H'+u:'H'+u+'V'+v)
-}
-symbols.forEach(([label,,path],t)=>{
- if([0,2,6,9].includes(t))$('library').insertAdjacentHTML('beforeend','<h3>'+({0:'Защита',2:'Реле и контакты',6:'Управление',9:'Соединения'})[t]+'</h3>')
+
+for(const t of [0,1,2,3,4,5,6,7,8,15,16,17,18,19,9,10,21,22,11,13,14]){
+ const [label,,path]=symbols[t]
+ if([0,2,6,16,9].includes(t))$('library').insertAdjacentHTML('beforeend','<h3>'+({0:'Защита',2:'Реле и контакты',6:'Управление',16:'Клапаны и датчики',9:'Соединения'})[t]+'</h3>')
+
  const btn=document.createElement('button')
+ btn.dataset.symbol=t
  btn.innerHTML='<svg width="42" height="30" viewBox="-44 -30 88 60"><path fill="none" stroke="currentColor" stroke-width="3" d="'+path+'"/></svg>'+label
- btn.onclick=()=>{reset();tool=t;render()}
+ if(t===0||t===13)btn.lastChild.textContent=t===0?'Автомат ▾':'Насос / двигатель ▾'
+ btn.onclick=()=>{
+   const close=btn.nextElementSibling?.id==='variants'
+   reset()
+   if(t!==0&&t!==13){tool=t;render();return}
+   if(close)return
+   const menu=document.createElement('div')
+   menu.id='variants'
+   for(const n of t===0?[1,2,3]:[2,3,null]){
+     const opt=document.createElement('button')
+     opt.textContent=t===0?n+'P · '+n+(n===1?' полюс':' полюса'):n?'Насос · '+n+' + PE':'Двигатель 3~'
+     opt.onclick=()=>{
+       reset();chosenPoles=n;tool=t===0&&n>1?12:t;render()
+       $('hint').textContent=opt.textContent+' · Щёлкните на схеме для размещения'
+     }
+     menu.append(opt)
+   }
+   btn.after(menu)
+ }
  $('library').append(btn)
-})
-function render(clean=false){
- if(!clean) renderPanel()
- let html=doc.wires.map((w,i)=>`<g data-wire="${i}" fill="none"><path d="${line(w)}" stroke="${!clean&&wire===i?'#ef7519':'#087b70'}" stroke-width="3"/>${clean?'':'<path d="'+line(w)+'" stroke="transparent" stroke-width="16"/>'}</g>`).join('')
- for(const p of doc.parts){
- const node=p.t===10, active=!clean&&selected===p.id
- html+=`<g data-part="${p.id}" transform="translate(${p.x} ${p.y})">
- <g transform="rotate(${90*p.r})">
- ${clean?'':`<rect x="-32" y="-30" width="64" height="60" rx="6" fill="${active?'#d4f6ed':'transparent'}" stroke="${active?'#12aa89':'none'}"/>`}
- <path d="${symbols[p.t][2]}" fill="${node?'#087b70':'none'}" stroke="#142e41" stroke-width="2.8"/></g>
- <g transform="translate(${p.r%2?34:0} ${p.r%2?33:0})" text-anchor="${p.r%2?'start':'middle'}">
+ if(t===8)addLedTool()
+}
+let selectedCaption=null
+function captionPositions(p){
+ const k=(p.size??100)/100
+ const h=p.t===11?Math.max(p.left.length,p.right.length)*15:50
+ const top=p.t>=11&&p.t<=14?-h-32:-42
+ const result={}
+ if(p.t===14||p.free||(p.hideBase&&!p.showCaption))return result
+ for(const key of ['name','note']){
+   if(!captionText(p,key))continue
+   const y=key==='name'?top:p.t>=11&&p.t<=14?top+19:37
+   result[key]=p.labels?.[key]??[p.x,p.y+y*k,0]
+ }
+ return result
+}
+function captionSvg(p,interactive=false){
+ const k=(p.size??100)/100
+ return Object.entries(captionPositions(p)).map(([key,[x,y,r]])=>{
+   const active=interactive&&selected===p.id&&selectedCaption===key
+   const size=key==='name'?(p.t>=11?17:18):p.t>=11?Math.min(14,300/captionText(p,key).length):16
+   const attrs=interactive?'data-caption="'+key+'" data-owner="'+p.id+'"':''
+   return '<text '+attrs+' transform="translate('+x+' '+y+') rotate('+90*r+')" dominant-baseline="central" font-weight="'+(key==='name'?700:400)+'" font-size="'+size*k+'" fill="'+(active?'#cd5200':key==='name'?'#142e41':'#526b80')+'">'+escapeText(captionText(p,key))+'</text>'
+ }).join('')
+}
+function startCaptionDrag(e,label,x,y){
+ const id=+label.dataset.owner
+ groupIds.clear();wire=start=null;selected=id;selectedCaption=label.dataset.caption
+ sheet.setPointerCapture(e.pointerId)
+ drag={x,y,old:snapshot(),caption:selectedCaption,origin:captionPositions(part(id))[selectedCaption]}
+ render()
+}
+function deviceDrawing(p,active,separate){
+ const fill=active?'#d4f6ed':'white'
+ const label=(x,y,s,size=14,weight=400)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}">${escapeText(s)}</text>`
+ if(p.t===14)return (p.name.trim()?label(0,-5,p.name,17,700):'')+(p.note.trim()?label(0,14,p.note,14):'')
+ let h=50,body=''
+ if(p.t===11){
+   h=Math.max(p.left.length,p.right.length)*15
+   const two=p.left.length&&p.right.length
+   body=`<rect x="-90" y="${-h}" width="180" height="${2*h}" fill="${fill}" stroke="currentColor" stroke-width="2"/>`
+   if(two)body+=`<path stroke="currentColor" d="M0 ${-h}V${h}"/>`
+   for(const n of Model.pins(p)){
+     const x=two?(n<16?-45:45):0,y=rawPin({...p,anchors:undefined},n)[1]-p.y
+     const s=(n<16?p.left:p.right)[n%16]
+     body+=label(x,y+5,s,two?Math.min(14,125/s.length):14)+`<path d="M${x-(two?45:90)} ${y+15}h${two?90:180}" stroke="currentColor"/>`
+   }
+ }else if(p.t===12){
+   body=`<rect x="-45" y="-48" width="90" height="96" fill="${active?fill:'transparent'}"/>
+   <path d="M0 -39V21" stroke="currentColor" stroke-dasharray="6 4" stroke-width="1.6"/>`
+   if(p.poles===2)body=body.replace('M0 -39V21','M0 -24V6')
+   for(const y of p.poles===2?[-15,15]:[-30,0,30])body+=`<path transform="translate(0 ${y})" d="M-50 0H-16L16 -18M16 0H50M-10 -4l3 5 8 -4 -3 -5" fill="none" stroke="currentColor" stroke-width="2.4"/>`
+ }else{
+   body=`<path d="${p.poles===2?'M-60 -15H-38M-60 15H-38':'M-60 -30H-30M-60 0H-40M-60 30H-30'}M0 40V60" stroke="currentColor" stroke-width="2.4"/>
+   <circle r="42" fill="${fill}" stroke="currentColor" stroke-width="2.4"/>`+label(0,3,'M',30)+label(0,25,p.poles===2?'1~':'3~',17)+label(20,57,'PE',12)
+ }
+ if(separate)return body
+ return label(0,-h-26,p.name,17,700)+label(0,-h-8,p.note,Math.min(14,300/Math.max(1,p.note.length)))+body
+}
+function symbolBody(p,active,clean,separate=false){
+ if(p.free)return ""
+ if(p.t>=11&&p.t<=14&&p.r)return `<g transform="rotate(${90*p.r})">${symbolBody({...p,r:0},active,clean,separate)}</g>`
+ let html='',node=p.t===10
+ if(p.t>=11&&p.t<=14)html+=deviceDrawing(p,active,separate)
+ else html+=`<g transform="rotate(${90*p.r})">
+ ${clean?'':node?'<rect x="-7" y="-7" width="14" height="14" fill="transparent"/>':`<rect x="-32" y="-30" width="64" height="60" rx="6" fill="${active?'#d4f6ed':'transparent'}" stroke="${active?'#12aa89':'none'}"/>`}
+ ${p.led?'<circle class="ledLens" r="18" fill="'+ledColors[p.led.color][1]+'"/>':''}
+ <path d="${p.t===7&&p.mushroom?'M-40 0H-16L16 -10M16 -10V0H40M0 -5V-20M-15 -20A15 10 0 0 1 15 -20Z':p.closed?symbols[p.t][2].replace(openContact,closedContact):symbols[p.t][2]}" fill="${node?'#087b70':'none'}" stroke="#142e41" stroke-width="2.8"/></g>`
+ if((p.t<11||p.t>14)&&!separate)html+=`<g transform="translate(${p.r%2?34:0} ${p.r%2?33:0})" text-anchor="${p.r%2?'start':'middle'}">
  <text y="-36" font-weight="bold" font-size="18">${escapeText(p.name)}</text>
- <text y="${p.r%2?-13:42}" font-size="16" fill="#526b80">${escapeText(p.note)}</text></g></g>`
- if(!clean)for(let n=0;n<(node?1:2);n++){
+ <text y="${p.r%2?-13:42}" font-size="16" fill="#526b80">${escapeText(p.note)}</text></g>`
+
+ return (p.hideBase?'':html)+(p.r&&p.art?.length?`<g transform="rotate(${90*p.r})">${artwork(p)}</g>`:artwork(p))
+}
+let ghost=null
+function clearPlacement(){
+ ghost?.el.remove()
+ ghost=null
+}
+function makePlacement(){
+ const id=1+Math.max(-1,...doc.parts.map(p=>p.id)),prefix=pendingDevice===bp30?'G':symbols[tool][1]
+ let n=1;while(doc.parts.some(p=>p.name===prefix+n))n++
+ const p={id,t:tool,size:parseInt($('size').value),x:0,y:0,r:0,name:tool===10||Model.isGround(tool)?'':prefix+n,note:tool===18?'Сухой ход':'',
+   ...(tool===20?{led:{...pendingLed}}:{}),...(chosenPoles&&[12,13].includes(tool)?{poles:chosenPoles}:{}),...(tool===11?{left:['1','2'],right:['3','4']}:{})}
+ if(pendingDevice){
+   Object.assign(p,structuredClone(pendingDevice),{id,x:0,y:0,name:prefix+n})
+   for(const pos of Object.values(p.labels||{})){
+     pos[0]-=pendingDevice.x
+     pos[1]-=pendingDevice.y
+   }
+ }
+ const el=document.createElementNS(sheet.namespaceURI,'g')
+ el.id='placementPreview'
+ el.setAttribute('pointer-events','none')
+ el.setAttribute('opacity','.68')
+ el.setAttribute('font-family','Arial,sans-serif')
+ el.setAttribute('text-anchor','middle')
+ el.setAttribute('fill','#142e41')
+ el.setAttribute('color','#142e41')
+ const k=(p.size??100)/100
+ el.innerHTML=`<g transform="scale(${k})">${symbolBody(p,false,true,true)}</g>`+captionSvg(p)
+ sheet.append(el)
+ const b=el.firstChild.getBBox()
+ const dx=p.hideBase||p.t===14?(b.x+b.width/2)*k:0
+ const dy=p.hideBase||p.t===14?(b.y+b.height/2)*k:0
+ for(const n of Model.pins(p)){
+   const [x,y]=terminal(p,n)
+   el.insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${3/scale}" fill="white" stroke="#087b70" vector-effect="non-scaling-stroke"/>`)
+ }
+ return {el,p,dx,dy}
+}
+function placementAt(x,y){
+ const g=ghost??=makePlacement()
+ const u=snap(x-g.dx),v=snap(y-g.dy)
+ g.el.setAttribute('transform',`translate(${u} ${v})`)
+ return {...g.p,x:u,y:v}
+}
+function render(clean=false){
+ clearPlacement()
+ if(!clean) renderPanel()
+ let pins=""
+ pinTargets.length=0
+ const weights=drawingWeights(doc)
+ let html=doc.wires.map((w,i)=>wireMarkup(w,i,clean,weights)).join('')
+ for(const p of doc.parts){
+ const node=p.t===10, active=!clean&&((selected===p.id&&!selectedCaption)||groupIds.has(p.id))
+ html+=`<g data-part="${p.id}" ${!clean&&(p.hideBase||p.t===14&&!p.art?.length)?'data-tight=""':''} transform="translate(${p.x} ${p.y}) scale(${weights.scaleFor(p)})" color="#142e41">`
+ html+=symbolBody(weights.bodyFor(p),active,clean,true)
+ html+='</g>'
+ if(!clean)for(const n of Model.pins(p)){
  const [x,y]=terminal(p,n)
- html+=`<circle data-pin="${p.id},${n}" cx="${x}" cy="${y}" r="6" fill="${start?.[0]===p.id&&start[1]===n?'#ff9021':node?'#087b70':'white'}" stroke="#087b70" stroke-width="2"/>`
+ pinTargets.push({pin:[p.id,n],pos:[x,y]})
+ pins+=`<circle data-pin="${p.id},${n}" cx="${x}" cy="${y}" r="${8/scale}"/><circle class="pinDot" cx="${x}" cy="${y}" r="${3/scale}" fill="${start?.[0]===p.id&&start[1]===n?'#ff9021':node?'#087b70':'white'}"/>`
  }
  }
- $('drawing').innerHTML=html
+ $('drawing').innerHTML=html+doc.parts.map(p=>captionSvg(p,!clean)).join('')+pins+weights.junctions
+ if(!clean)for(const g of $('drawing').querySelectorAll('[data-part]')){
+   const picked=groupIds.has(+g.dataset.part)||selected===+g.dataset.part&&!selectedCaption&&g.hasAttribute('data-tight')
+   if(g.hasAttribute('data-tight')){
+     // Measure after rotation, in the same local coordinates as the selection.
+     const b=g.getBBox(),pad=2
+     const x=b.x-(b.width?0:4),y=b.y-(b.height?0:6)
+     const w=b.width||8,h=b.height||12
+     g.insertAdjacentHTML('afterbegin',`<rect x="${x-pad}" y="${y-pad}" width="${w+2*pad}" height="${h+2*pad}" rx="1.5" fill="${picked?'#d4f6ed':'transparent'}" stroke="${picked?'#00977d':'none'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`)
+     continue
+   }
+   if(!picked)continue
+   const b=g.getBBox()
+   g.insertAdjacentHTML('beforeend','<rect x="'+(b.x-4)+'" y="'+(b.y-4)+'" width="'+(b.width+8)+'" height="'+(b.height+8)+'" stroke="#00977d" stroke-dasharray="5 3" stroke-width="2" fill="#00aa8820" pointer-events="none"/>')
+ }
  $('titleField').value=doc.title
  $('undo').disabled=!past.length;$('redo').disabled=!future.length
- $('edit').disabled=$('rotate').disabled=selected===null
- $('removeBtn').disabled=selected===null&&wire===null
+ $('edit').disabled=selected===null&&wire===null
+ $('rotate').disabled=selected===null||part(selected).free===true
+ $('rotate').textContent=selectedCaption?'↻ Текст 90°':'↻ 90°'
+ $('resetCaption').hidden=selected===null||!part(selected).labels
+ $('removeBtn').disabled=!!selectedCaption||!groupIds.size&&selected===null&&wire===null
+ $('ledTool').classList.toggle('active',tool===20)
  $('selectBtn').classList.toggle('active',tool===null&&!start)
- document.querySelectorAll('aside button').forEach((b,i)=>b.classList.toggle('active',tool===i))
- $('hint').textContent=start?'Выберите второй вывод · Esc — отмена':tool!==null?'Щёлкните на листе для размещения · Esc — отмена':'Для соединения нажмите два вывода по очереди. Перетаскивайте элементы или лист.'
- $('count').textContent=doc.parts.length+' элементов  /  '+doc.wires.length+' проводов'
+ document.querySelectorAll('[data-symbol]').forEach(b=>b.classList.toggle('active',(tool===12?0:tool)===+b.dataset.symbol))
+ $('hint').textContent=start?'Выберите второй вывод · Esc — отмена':tool!==null?'Щёлкните на листе для размещения · Esc — отмена':'Для соединения нажмите два вывода по очереди. ЛКМ — рамка. ПКМ — сдвиг. Колесо — масштаб.'
+ if(!clean)refreshWireUI()
+ if(selectedCaption)$('hint').textContent='Выбрана подпись · Перетащите текст или нажмите «↻ Текст 90°». Для изменения текста откройте «Свойства».'
+ else if(selected!==null)$('hint').textContent='Перетащите корпус отдельно или с Alt вместе с подписями. Для поворота подписи щёлкните по тексту.'
+ $('count').textContent=doc.parts.filter(p=>!p.free).length+' элементов  /  '+doc.wires.length+' проводов'
+}
+const gridStep=()=>Number($('step').value)||1
+function bounds(){
+ if(!doc.parts.length)return [0,0,1000,700]
+ const {x,y,width,height}=$('drawing').getBBox()
+ return [x-40,y-40,width+80,height+80]
 }
 function view(){
- cx=Math.max(500/scale,Math.min(1000-500/scale,cx));cy=Math.max(350/scale,Math.min(700-350/scale,cy))
- sheet.setAttribute('viewBox',[cx-500/scale,cy-350/scale,1000/scale,700/scale].join(' '))
- $('fit').textContent=Math.round(scale*100)+'%'
+ const w=(sheet.clientWidth||1000)/scale,h=(sheet.clientHeight||700)/scale
+ const box=[cx-w/2,cy-h/2,w,h]
+ sheet.setAttribute('viewBox',box.join(' '))
+ if(wire!==null&&!drag)render()
+ if(pinScale!==scale){
+   pinScale=scale
+   for(const hit of sheet.querySelectorAll('[data-pin]')){
+     hit.setAttribute('r',8/scale)
+     hit.nextElementSibling.setAttribute('r',3/scale)
+   }
+ }
+ box.forEach((v,i)=>$('dots').setAttribute(['x','y','width','height'][i],v))
+ let step=gridStep()
+ while(step*scale<5)step*=2
+ for(const key of ['width','height'])$('grid').setAttribute(key,step)
+ for(const key of ['cx','cy'])$('grid').firstElementChild.setAttribute(key,step/2)
+ for(const key of ['x','y'])$('grid').setAttribute(key,-step/2)
+ $('grid').firstElementChild.setAttribute('r',1/scale)
+ $('grid').setAttribute('overflow','visible')
+ $('dots').style.display=+$('step').value?'':'none'
+ $('fit').textContent=(scale<.01?'<1':Math.round(scale*100))+'%'
 }
-$('plus').onclick=()=>{scale=Math.min(5,scale*1.25);view()}
-$('zoom').onclick=()=>{scale=Math.max(1,scale/1.25);view()}
-$('fit').onclick=()=>{scale=1;view()}
+function zoomBy(k,e){
+ const focus=e?point(e):{x:cx,y:cy},old=scale
+ scale=Math.min(32,Math.max(.000001,scale*k))
+ cx=focus.x+(cx-focus.x)*old/scale;cy=focus.y+(cy-focus.y)*old/scale
+ view()
+ if(tool!==null&&e){clearPlacement();placementAt(focus.x,focus.y)}
+}
+$('plus').onclick=()=>zoomBy(1.25)
+$('zoom').onclick=()=>zoomBy(.8)
+$('fit').onclick=()=>{
+ const [x,y,w,h]=bounds()
+ cx=x+w/2;cy=y+h/2;scale=Math.min(1.2,(sheet.clientWidth||1000)/w,(sheet.clientHeight||700)/h)
+ view()
+}
+sheet.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1.15:1/1.15,e)}
+new ResizeObserver(view).observe(sheet)
 function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(sheet.getScreenCTM().inverse())}
+sheet.onpointerleave=()=>{clearPlacement();showSnap()}
+sheet.onpointerenter=e=>{if(tool!==null&&!drag){const {x,y}=point(e);placementAt(x,y)}}
+sheet.oncontextmenu=e=>e.preventDefault()
 sheet.onpointerdown=e=>{
+ if(e.button===2){
+   e.preventDefault()
+   const {x,y}=point(e)
+   const target=route||start?routeTarget(e,x,y):null
+   if(target){
+     if(!target.pin&&target.index===undefined&&drawingMode!=='bus')target.pos=[snap(x),snap(y)]
+     target.diagonal=e.shiftKey
+   }
+   sheet.setPointerCapture(e.pointerId)
+   drag={x,y,pan:true,target};return
+ }
  if(e.button!==0)return
- const {x,y}=point(e), pin=e.target.dataset.pin, g=e.target.closest('[data-part]'),w=e.target.closest('[data-wire]')
+ const {x,y}=point(e), pin=(start&&!e.altKey||e.target.dataset.pin)?nearestPin(x,y)?.pin.join(','):null, g=e.target.closest('[data-part]'),w=e.target.closest('[data-wire]')
+ const label=e.target.closest('[data-caption]')
+ if(label&&tool===null&&!drawingMode&&!start)return startCaptionDrag(e,label,x,y)
+ selectedCaption=null
+ if(wireDragStart(e,x,y))return
+ if(drawingMode)return wireClick(e,x,y)
+ if(start&&!pin){
+   drawingMode='wire'
+   const pos=terminal(part(start[0]),start[1])
+   route={from:{pin:start,pos},points:[pos]}
+   start=null;render();return wireClick(e,x,y)
+ }
  if(tool!==null){
  if(doc.parts.some(p=>p.id===1e9))return alert("Исчерпан диапазон ID")
  if(doc.parts.length>=2000)return alert('Лимит символов')
 
- if(x<40||x>960||y<50||y>650)return
+
  record()
- const id=1+Math.max(-1,...doc.parts.map(p=>p.id)),prefix=symbols[tool][1]
- let n=1;while(doc.parts.some(p=>p.name===prefix+n))n++
- doc.parts.push({id,t:tool,x:snap(x),y:snap(y),r:0,name:tool===10?'':prefix+n,note:''})
- selected=id;tool=null
+ const placed=placementAt(x,y)
+ const id=placed.id
+ for(const pos of Object.values(placed.labels||{})){
+   pos[0]+=placed.x
+   pos[1]+=placed.y
+ }
+ doc.parts.push(placed)
+ pendingDevice=null
+ groupIds.clear();selected=id;pendingLed=null;tool=chosenPoles=null
  }else if(pin){
  const end=pin.split(',').map(Number)
- selected=wire=null
+ groupIds.clear();selected=wire=null
  if(!start)start=end
  else{
  const key=[...start,...end]
- if(start[0]!==end[0]&&!doc.wires.some(a=>String(a)===String(key)||String(a)===String([...end,...start]))){if(doc.wires.length>=5000)return alert('Лимит проводов');record();doc.wires.push(key)}
+ if(!samePoint(start,end)&&!doc.wires.some(a=>Model.wireKey(a)===Model.wireKey(key))){if(doc.wires.length>=5000)return alert('Лимит проводов');record();doc.wires.push(key)}
  start=null
  }
  }else{
- start=null;selected=g?+g.dataset.part:null;wire=w?+w.dataset.wire:null
- if(!w){
- sheet.setPointerCapture(e.pointerId)
- const p=part(selected)
- drag=p?{p,x:x-p.x,y:y-p.y,old:snapshot()}:{x,y}
+ start=null;wire=w?+w.dataset.wire:null
+ const add=e.shiftKey||e.ctrlKey
+ if(!add&&(!g||!groupIds.has(+g.dataset.part)))groupIds.clear()
+ if(g){
+   const id=+g.dataset.part
+   if(add&&groupIds.has(id))groupIds.delete(id)
+   else groupIds.add(id)
+   if(groupIds.has(id)){
+     sheet.setPointerCapture(e.pointerId)
+     drag={x,y,old:snapshot(),moveLabels:e.altKey||groupIds.size>1,routes:doc.wires.flatMap((w,i)=>w[4]?.points&&groupIds.has(w[0])&&groupIds.has(w[2])?[[i,w[4].points]]:[]),members:doc.parts.filter(p=>groupIds.has(p.id)).map(p=>[p,p.x,p.y,captionPositions(p),p.labels])}
+   }
+ }else if(!w){
+   sheet.setPointerCapture(e.pointerId)
+   drag={x,y,box:true,base:[...groupIds]}
  }
+ selected=groupIds.size===1?[...groupIds][0]:null
  }
  render()
 }
 sheet.onpointermove=e=>{
- if(!drag)return
+ if(tool!==null&&!drag){const {x,y}=point(e);placementAt(x,y);return}
+ if(!drag&&!route&&drawingMode!=='wire'&&!start)return
  const {x,y}=point(e)
- if(drag.p){
- drag.p.x=Math.max(50,Math.min(950,snap(x-drag.x)))
- drag.p.y=Math.max(50,Math.min(650,snap(y-drag.y)))
- render()
- }else{cx+=drag.x-x;cy+=drag.y-y;view()}
+ if(!drag){
+   const target=routeTarget(e,x,y)
+   if(route)previewWire({...target,diagonal:e.shiftKey})
+   showSnap(target);return
+ }
+ if(drag.wireEdit)return wireDragMove(x,y)
+ if(drag.caption){
+   const [a,b,r]=drag.origin,p=part(selected)
+   p.labels={...p.labels,[drag.caption]:[a+snap(x-drag.x),b+snap(y-drag.y),r]}
+   render();return
+ }
+ if(drag.box){
+   groupIds.clear()
+   for(const id of drag.base)groupIds.add(id)
+   const weights=drawingWeights(doc)
+   for(const p of doc.parts){
+     let u=p.x,v=p.y
+     if(p.t===14||p.hideBase){
+       const g=$('drawing').querySelector('[data-tight][data-part="'+p.id+'"]')
+       if(g){
+         const b=g.getBBox(),k=weights.scaleFor(p)
+         u+=(b.x+b.width/2)*k;v+=(b.y+b.height/2)*k
+       }
+     }
+     if(u>=Math.min(x,drag.x)&&u<=Math.max(x,drag.x)&&v>=Math.min(y,drag.y)&&v<=Math.max(y,drag.y))groupIds.add(p.id)
+   }
+   selected=groupIds.size===1?[...groupIds][0]:null
+   render();rubberBand(sheet,drag.x,drag.y,x,y)
+   $('hint').textContent='Выбрано элементов: '+groupIds.size
+ }else if(drag.members){
+   const dx=snap(x-drag.x),dy=snap(y-drag.y)
+   for(const [p,a,b,labels,saved] of drag.members){
+     p.x=a+dx;p.y=b+dy
+     if(!dx&&!dy){if(saved)p.labels=saved;else delete p.labels}
+     else if(!drag.moveLabels&&Object.keys(labels).length)p.labels=labels
+     else if(saved)p.labels=Object.fromEntries(Object.entries(saved).map(([key,[u,v,r]])=>[key,[u+dx,v+dy,r]]))
+   }
+   for(const [i,points] of drag.routes)doc.wires[i][4].points=points.map(([a,b])=>[a+dx,b+dy])
+   render()
+ }else{
+   if(drag.target&&Math.hypot(x-drag.x,y-drag.y)*scale<4)return
+   drag.target=null;cx+=drag.x-x;cy+=drag.y-y;view()
+ }
 }
-sheet.onlostpointercapture=sheet.onpointerup=()=>{if(drag?.old&&drag.old!==snapshot()){record(drag.old);render()}drag=null}
+sheet.onpointerup=e=>{
+ const target=drag?.target
+ sheet.onpointercancel()
+ if(!target||e?.button!==2)return
+ if(!route&&start){
+   const pos=terminal(part(start[0]),start[1])
+   route={from:{pin:start,pos},points:[pos]};drawingMode='wire';start=null
+ }
+ if(route&&samePoint(route.from.pos,target.pos))reset()
+ else finishWire(target)
+}
+sheet.onpointercancel=sheet.onlostpointercapture=()=>{sheet.querySelector('[data-box]')?.remove();if(drag?.old&&drag.old!==snapshot()){record(drag.old);render()}drag=null}
 $('selectBtn').onclick=()=>reset()
 $('undo').onclick=()=>historyStep(past,future)
 $('redo').onclick=()=>historyStep(future,past)
 $('removeBtn').onclick=()=>{
- record()
- if(wire!==null)doc.wires.splice(wire,1)
- else{doc.parts=doc.parts.filter(p=>p.id!==selected);doc.wires=doc.wires.filter(w=>w[0]!==selected&&w[2]!==selected)}
+ const old=snapshot()
+ const ids=groupIds.size?groupIds:new Set([selected])
+ const p=part(selected)
+ if(wire===null&&ids.size===1&&p?.t===10&&!p.free){
+   const links=doc.wires.filter(w=>w[0]===p.id||w[2]===p.id)
+   if(links.length===2){
+     if(!joinAt(p,links))return alert('Участки нельзя объединить без потери данных. Выберите провод для удаления.')
+     record(old);reset();return
+   }
+ }
+ const removed=wire!==null?[doc.wires[wire]]:doc.wires.filter(w=>ids.has(w[0])||ids.has(w[2]))
+ if(wire===null)doc.parts=doc.parts.filter(p=>!ids.has(p.id))
+ const deleted=new Set(removed)
+ doc.wires=doc.wires.filter(w=>!deleted.has(w))
+ cleanupJunctions(removed)
+ record(old)
  const remaining=Model.devices(doc)
  doc.layout=doc.layout.filter(l=>remaining.has(l.name))
  reset()
 }
-$('rotate').onclick=()=>{record();const p=part(selected);p.r=(p.r+1)%4;render()}
-$('edit').onclick=()=>{
+$('resetCaption').onclick=()=>{record();delete part(selected).labels;selectedCaption=null;render()}
+$('rotate').onclick=()=>{
+ record()
  const p=part(selected)
+ if(selectedCaption){
+   const [x,y,r]=captionPositions(p)[selectedCaption]
+   p.labels={...p.labels,[selectedCaption]:[x,y,(r+1)%4]}
+ }else p.r=(p.r+1)%4
+ render()
+}
+$('edit').onclick=()=>wire!==null?openWireProps():openSymbol(part(selected))
+function openSymbol(p,libraryMode=false){
+ editingTemplate=libraryMode
+ $('pinTools').hidden=p.t!==11
+ $('commitEdit').textContent=$('applyArt').textContent=libraryMode?'Сохранить в библиотеку':'Применить'
+ $('note').required=libraryMode
+ $('note').placeholder=libraryMode?'Название устройства':''
  const select=$('deviceModel')
  select.replaceChildren(new Option('Базовая',''))
  for(const m of doc.models)if(Model.family(m.t)===Model.family(p.t))select.add(new Option(m.id,m.id))
  select.value=p.model||''
- $('kind').textContent=symbols[p.t][0];$('tag').value=p.name;$('note').value=p.note;$('props').showModal()
+ select.parentElement.hidden=libraryMode||[10,14,21,22].includes(p.t)
+ $('tag').required=![10,14,21,22].includes(p.t)
+ $('ports').hidden=p.t!==11||libraryMode
+ const breaker=p.t===0||p.t===12
+ $('poleRow').hidden=!breaker&&p.t!==13
+ $('poleCaption').textContent=breaker?'Полюсов':'Силовых выводов + PE'
+ $('poles').replaceChildren(...(breaker?[1,2,3]:[2,3]).map(n=>new Option(n,n)))
+ $('poles').value=p.t===0?1:p.poles??3
+ $('breakerRow').hidden=!breaker
+ $('breakerType').value=p.breakerType||''
+ $('captionRow').hidden=libraryMode||p.t===14||p.t===10
+ $('showCaption').checked=!!p.showCaption
+ $('ledSettings').hidden=p.t!==20
+ if(p.t===20){
+   readLed=ledControls($('ledSettings'),p.led)
+   $('ledSettings').onchange=()=>{preview.led=readLed();drawPreview()}
+ }
+ $('contactRow').hidden=![15,17,18,19].includes(p.t)
+ $('contactTitle').textContent=p.t===15?'Положение':'Контакт'
+ $('contactState').replaceChildren(new Option(p.t===15?'ВЫКЛ':'НО · разомкнут','0'),new Option(p.t===15?'ВКЛ':'НЗ · замкнут','1'))
+ $('contactState').value=p.closed?'1':'0'
+ $('headType').hidden=p.t!==7
+ $('mushroom').checked=!!p.mushroom
+ if(p.t===11)for(const side of ['left','right'])$(side+'Pins').value=p[side].join(', ')
+ beginShape(p)
+ programEditor(p)
+ $('kind').textContent=libraryMode?'Устройство библиотеки':symbols[p.t][0];$('tag').value=p.name;$('note').value=p.note;$('props').showModal()
 }
 $('props').querySelector('form').onsubmit=e=>{
- const next=structuredClone(doc),p=next.parts.find(p=>p.id===selected),old=p.name
+ const next=structuredClone(doc),p=editingTemplate?structuredClone(preview):next.parts.find(p=>p.id===selected),old=p.name
+ Object.assign(p,{size:+$('factor').value,art:strokes,anchors:shapePins,hideBase:$('hideBase').checked,blue:$('blue').checked})
  p.name=$('tag').value.trim();p.note=$('note').value
+ if($('showCaption').checked)p.showCaption=true
+ else delete p.showCaption
+ if(p.t===0||p.t===12){
+   const mark=$('breakerType').value.trim()
+   if(mark)p.breakerType=mark
+   else delete p.breakerType
+ }
+ if([0,12,13].includes(p.t)){
+   const n=+$('poles').value,oldCount=p.t===0?1:p.poles??3
+   if(n!==oldCount){
+     const mapPin=k=>oldCount===1?(k===1?3:k):n===1?(k===3?1:k===0?0:-1):k
+     if(p.t!==13)p.t=n===1?0:12
+     if(n===1)delete p.poles
+     else p.poles=n
+     for(const w of next.wires)for(const i of [0,2])if(w[i]===p.id){
+       const k=mapPin(w[i+1])
+       if(!Model.pins(p).includes(k)){
+         e.preventDefault();alert('Сначала отсоедините провод от удаляемого вывода');return
+       }
+       w[i+1]=k
+     }
+     p.anchors=p.anchors.map(([k,x,y])=>[mapPin(k),x,y]).filter(a=>Model.pins(p).includes(a[0]))
+   }
+ }
+ if(p.t===20)p.led=readLed()
+ if([15,17,18,19].includes(p.t))p.closed=$('contactState').value==='1'
+ if(p.t===7)p.mushroom=$('mushroom').checked
+ if(p.t===11)for(const side of ['left','right']){
+   const value=$(side+'Pins').value.trim()
+   p[side]=value?value.split(',').map(s=>s.trim()):[]
+ }
+ if(p.t===11){
+   const code=$('programCode').value.trim()
+   if(code){
+     try{if(!Model.starter(p,code))Model.logic(p,code)}catch(error){e.preventDefault();$('programTab').click();$('logicMessage').textContent=error.message;return}
+     p.program=code
+   }else if(Model.starter({...p,program:undefined}))p.program=''
+   else delete p.program
+ }
  const model=$('deviceModel').value
+ if(editingTemplate){
+   try{saveDevice(p)}catch(error){e.preventDefault();alert(error.message)}
+   return
+ }
  for(const q of next.parts)if(q===p || (p.t!==10 && q.name===p.name && Model.family(q.t)===Model.family(p.t))){
    if(model)q.model=model
    else delete q.model
  }
- if(!next.parts.some(q=>q.name===old&&q.t!==10)){
+ if(!Model.isGround(p.t)&&p.t!==14&&!next.parts.some(q=>q.name===old&&q.t!==10&&q.t!==14&&!Model.isGround(q.t))){
    next.layout=next.layout.filter(l=>l.name!==old||!next.layout.some(x=>x.name===p.name))
    for(const l of next.layout)if(l.name===old)l.name=p.name
  }
- try{Model.validate(next);record();doc=next;render()}catch(error){e.preventDefault();alert(error.message)}
+ try{Model.validate(next);record();doc=next;selectedCaption=null;render()}catch(error){e.preventDefault();alert(error.message)}
 }
 $('titleField').onchange=e=>{record();doc.title=e.target.value.trim()||'Новая схема';render()}
 document.onkeydown=e=>{
- if(e.target.matches('input,textarea,select')||$('props').open)return
+ if(document.querySelector('dialog[open]'))return
+ if((e.ctrlKey||e.metaKey)&&['KeyS','KeyO'].includes(e.code)){
+   e.preventDefault()
+   if(e.repeat)return
+   $('titleField').blur()
+   $(e.code==='KeyS'?(e.shiftKey?'saveAs':'save'):'load').click()
+   return
+ }
+ if(tab===5||e.target.matches('input,textarea,select'))return
+ if(route&&['Backspace','Enter'].includes(e.key)){
+   e.preventDefault()
+   if(e.key==='Enter')finishWire()
+   else if(route.points.length>1){route.points.pop();previewWire()}
+   else reset()
+   return
+ }
  if(e.key==='Escape'){pick=null;reset()}
  if(e.key==='Delete')$('removeBtn').click()
  if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
 }
-function replaceDoc(next){record();doc=next;reset();$('fit').click()}
-$('blank').onclick=()=>replaceDoc({...empty(),models:doc.models})
-function download(data,ext,type){
+function replaceDoc(next,target=draft){record();doc=next;draft=target;reset();$('fit').click()}
+$('blank').onclick=()=>{tab=0;pick=null;replaceDoc({...empty(),models:doc.models},{})}
+function download(data,ext,type,title=doc.title){
+ if(nativeInvoke){
+   nativeInvoke('save_file',{title:doc.title,ext,data}).catch(error=>alert('Не удалось сохранить файл. '+error))
+   return
+ }
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([data],{type}));a.download=doc.title+'.'+ext;a.click()
+ a.href=URL.createObjectURL(new Blob([data],{type}));a.download=title+'.'+ext;a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-$('save').onclick=()=>download(snapshot(),'schemart.json','application/json')
-$('exportBtn').onclick=()=>{
- render(true)
- const svg=sheet.cloneNode(true);render()
- svg.setAttribute('viewBox','0 0 1000 700');svg.querySelector('#dots').remove()
- download(new XMLSerializer().serializeToString(svg),'svg','image/svg+xml')
+$('load').onclick=async()=>{
+ if(!nativeInvoke)return $('file').click()
+ try{
+   const text=await nativeInvoke('open_project')
+   if(text!==null)await (Array.isArray(text)?openFile(...text):openFile(text))
+ }catch(error){alert('Не удалось открыть файл. '+error)}
 }
-$('load').onclick=()=>$('file').click()
-async function openFile(file){
- if(!file || $('props').open)return
+async function openFile(file,handle=null){
+ if(file==null || $('props').open || $('recovery').open)return
  try{
    if(file.size>5000000)throw Error('Файл больше 5 МБ')
-   const data=JSON.parse(await file.text())
+   const data=JSON.parse(typeof file==='string'?file.replace(/^\uFEFF/,''):await file.text())
    if(Array.isArray(data.commands)){
      if('parts' in data)throw Error('В одном файле нельзя объединять проект и пакет команд')
      const next=Model.apply(doc,data)
@@ -256,7 +905,7 @@ async function openFile(file){
      return
    }
    const next=Model.validate(data.version===undefined?{...empty(),title:data.title,parts:data.parts,wires:data.wires}:data)
-   tab=0;pick=null;replaceDoc(next)
+   tab=0;pick=null;replaceDoc(next,{handle})
  }catch(error){alert('Не удалось открыть файл. '+error.message)}
 }
 $('file').onchange=e=>{
@@ -274,7 +923,14 @@ document.addEventListener('drop',e=>{
  openFile(e.dataTransfer.files[0])
 })
 </script>
+<script src="shared-devices.js"></script>
+<script src="kos-face.js"></script>
+<script src="step.js"></script>
 <script src="views.js"></script>
+<script src="editor.js"></script>
+<script src="wires.js"></script>
+<script src="exports.js"></script>
+<script src="drafts.js"></script>
 <script>
-view();render()
+initEditor();view();render();initDrafts()
 </script></html>

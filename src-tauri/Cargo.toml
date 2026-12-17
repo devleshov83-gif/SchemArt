@@ -1,0 +1,21 @@
+[package]
+name = "schemart"
+version = "0.14.8"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "SchemArt"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.21"
+tauri = { version = "2", features = [] }
+rfd = { version = "0.15", default-features = false }
+tempfile = "3"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

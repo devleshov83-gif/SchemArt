@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "title": "Учебные свойства элементов",
+  "parts": [
+    {
+      "id": 1,
+      "t": 12,
+      "poles": 2,
+      "breakerType": "Учебный тип",
+      "x": 200,
+      "y": 200,
+      "r": 0,
+      "name": "QF1",
+      "note": "",
+      "model": "Demo-2P"
+    },
+    {
+      "id": 2,
+      "t": 13,
+      "poles": 2,
+      "x": 500,
+      "y": 400,
+      "r": 0,
+      "name": "M1",
+      "note": ""
+    },
+    {
+      "id": 3,
+      "t": 10,
+      "x": 350,
+      "y": 200,
+      "r": 0,
+      "name": "",
+      "note": "",
+      "free": true
+    }
+  ],
+  "wires": [
+    [
+      1,
+      3,
+      3,
+      0,
+      {
+        "conductor": "Учебный провод",
+        "color": "#005bd1",
+        "section": 1.5
+      }
+    ]
+  ],
+  "models": [
+    {
+      "t": 12,
+      "id": "Demo-2P",
+      "width": 36,
+      "facade": {
+        "size": [
+          36,
+          90,
+          65
+        ],
+        "png": "iVBORw0KGgoAAAANSUhEUgAAACQAAABaCAIAAABfSmN+AAAAZ0lEQVR4nO3VsQmAMBBA0SyULbKCq1lngizgKtaWtrYBN1BQkuPBL645Hlxzaa1tP86nvdtKMBgMBoPBYOGxa8u/FfiMMBgMBoPBYDAY7J5yWT4KBoPBYONhcf8ZDAaDwWAwGGwyrAOa1EFHlSzm5gAAAABJRU5ErkJggg=="
+      }
+    }
+  ],
+  "layout": [
+    {
+      "name": "QF1",
+      "row": 0,
+      "x": 50,
+      "width": 36,
+      "height": 90
+    }
+  ]
+}

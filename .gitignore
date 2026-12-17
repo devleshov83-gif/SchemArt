@@ -1,0 +1,6 @@
+/dist/
+/.build/
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/frontend/
+/.codex-remote-attachments/

@@ -12,12 +12,21 @@
         "t": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 9
+          "maximum": 20,
+          "not": {
+            "enum": [
+              10,
+              14
+            ]
+          }
         },
         "width": {
           "type": "integer",
           "minimum": 1,
           "maximum": 400
+        },
+        "facade": {
+          "$ref": "#/$defs/facade"
         }
       },
       "required": [
@@ -37,17 +46,17 @@
         "t": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 10
+          "maximum": 22
         },
         "x": {
           "type": "integer",
-          "minimum": 0,
-          "maximum": 1000
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
         },
         "y": {
           "type": "integer",
-          "minimum": 0,
-          "maximum": 700
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
         },
         "r": {
           "type": "integer",
@@ -66,6 +75,171 @@
           "type": "string",
           "maxLength": 48,
           "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 400
+        },
+        "hideBase": {
+          "type": "boolean"
+        },
+        "art": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "oneOf": [
+              {
+                "type": "array",
+                "minItems": 5,
+                "maxItems": 5,
+                "prefixItems": [
+                  {
+                    "enum": [
+                      "line",
+                      "rect",
+                      "ellipse"
+                    ]
+                  }
+                ],
+                "items": {
+                  "type": "integer",
+                  "minimum": -300,
+                  "maximum": 300
+                }
+              },
+              {
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 6,
+                "prefixItems": [
+                  {
+                    "const": "text"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -300,
+                    "maximum": 300
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -300,
+                    "maximum": 300
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 3,
+                    "maximum": 80
+                  },
+                  {
+                    "enum": [
+                      0,
+                      90,
+                      180,
+                      270
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "blue": {
+          "type": "boolean"
+        },
+        "anchors": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 31
+              },
+              {
+                "type": "integer",
+                "minimum": -300,
+                "maximum": 300
+              },
+              {
+                "type": "integer",
+                "minimum": -300,
+                "maximum": 300
+              }
+            ]
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/captionPosition"
+            },
+            "note": {
+              "$ref": "#/$defs/captionPosition"
+            }
+          }
+        },
+        "showCaption": {
+          "type": "boolean"
+        },
+        "led": {
+          "type": "object",
+          "required": [
+            "color",
+            "voltage",
+            "current"
+          ],
+          "properties": {
+            "color": {
+              "enum": [
+                "yellow",
+                "red",
+                "green",
+                "blue",
+                "white",
+                "orange"
+              ]
+            },
+            "voltage": {
+              "enum": [
+                6,
+                12,
+                24,
+                36,
+                48,
+                110,
+                127,
+                220,
+                230,
+                380,
+                400
+              ]
+            },
+            "current": {
+              "enum": [
+                "AC",
+                "DC",
+                "AC/DC"
+              ]
+            }
+          }
+        },
+        "facade": {
+          "$ref": "#/$defs/facade"
+        },
+        "program": {
+          "type": "string",
+          "maxLength": 4096
         }
       },
       "required": [
@@ -80,7 +254,14 @@
       "if": {
         "properties": {
           "t": {
-            "maximum": 9
+            "not": {
+              "enum": [
+                10,
+                14,
+                21,
+                22
+              ]
+            }
           }
         }
       },
@@ -92,7 +273,175 @@
             "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "mushroom"
+            ]
+          },
+          "then": {
+            "properties": {
+              "t": {
+                "const": 7
+              },
+              "mushroom": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": 11
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "left",
+              "right"
+            ],
+            "properties": {
+              "left": {
+                "$ref": "#/$defs/pinLabels"
+              },
+              "right": {
+                "$ref": "#/$defs/pinLabels"
+              }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "left": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "right": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "free"
+            ]
+          },
+          "then": {
+            "properties": {
+              "t": {
+                "const": 10
+              },
+              "free": {
+                "const": true
+              }
+            },
+            "not": {
+              "required": [
+                "anchors"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "poles"
+            ]
+          },
+          "then": {
+            "properties": {
+              "t": {
+                "enum": [
+                  12,
+                  13
+                ]
+              },
+              "poles": {
+                "enum": [
+                  2,
+                  3
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "breakerType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "t": {
+                "enum": [
+                  0,
+                  12
+                ]
+              },
+              "breakerType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "closed"
+            ]
+          },
+          "then": {
+            "properties": {
+              "t": {
+                "enum": [
+                  15,
+                  17,
+                  18,
+                  19
+                ]
+              },
+              "closed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "t": {
+                "const": 20
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "led"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "led"
+              ]
+            }
+          }
+        }
+      ]
     },
     "wire": {
       "type": "array",
@@ -105,7 +454,7 @@
         {
           "type": "integer",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 31
         },
         {
           "type": "integer",
@@ -115,11 +464,78 @@
         {
           "type": "integer",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 31
+        },
+        {
+          "type": "object",
+          "properties": {
+            "points": {
+              "type": "array",
+              "maxItems": 128,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "bus": {
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "rail": {
+              "const": true
+            },
+            "conductor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48
+            },
+            "section": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "hideLabel": {
+              "const": true
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "points"
+              ]
+            },
+            {
+              "required": [
+                "section"
+              ]
+            },
+            {
+              "required": [
+                "conductor"
+              ]
+            },
+            {
+              "required": [
+                "color"
+              ]
+            }
+          ]
         }
       ],
       "minItems": 4,
-      "maxItems": 4
+      "maxItems": 5
     },
     "place": {
       "type": "object",
@@ -132,19 +548,91 @@
         "row": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 2
+          "maximum": 23
         },
         "x": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 399
+          "maximum": 5000
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "surface": {
+          "enum": [
+            "door",
+            "panel"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "hole": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5000
         }
       },
       "required": [
         "name",
-        "row",
         "x"
-      ]
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "row"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "surface"
+                ]
+              },
+              {
+                "required": [
+                  "y"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "surface",
+            "y"
+          ],
+          "not": {
+            "required": [
+              "row"
+            ]
+          }
+        }
+      ],
+      "if": {
+        "required": [
+          "hole"
+        ]
+      },
+      "then": {
+        "required": [
+          "surface"
+        ],
+        "properties": {
+          "surface": {
+            "const": "door"
+          }
+        }
+      }
     },
     "command": {
       "oneOf": [
@@ -268,6 +756,108 @@
             "$ref": "#/$defs/place"
           },
           "maxItems": 2000
+        },
+        "enclosure": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "pw": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "ph": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "rails": {
+              "type": "array",
+              "maxItems": 24,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "length"
+                ]
+              }
+            },
+            "ducts": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              }
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "depth",
+            "pw",
+            "ph",
+            "rails"
+          ]
         }
       },
       "required": [
@@ -278,6 +868,81 @@
         "wires",
         "layout"
       ]
+    },
+    "pinLabels": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 12,
+        "not": {
+          "pattern": ","
+        },
+        "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+      }
+    },
+    "captionPosition": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "number",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      ]
+    },
+    "facade": {
+      "type": "object",
+      "required": [
+        "size",
+        "png"
+      ],
+      "properties": {
+        "size": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0
+            },
+            {
+              "exclusiveMinimum": 0
+            }
+          ],
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "allOf": [
+            {
+              "items": {
+                "type": "number",
+                "maximum": 5000
+              }
+            }
+          ]
+        },
+        "png": {
+          "type": "string",
+          "maxLength": 700000,
+          "pattern": "^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$"
+        }
+      }
     }
   },
   "oneOf": [

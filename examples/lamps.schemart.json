@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "title": "Сигнальные лампы Ø22 мм",
+  "parts": [
+    {
+      "id": 0,
+      "t": 20,
+      "x": 150,
+      "y": 180,
+      "name": "HL1",
+      "note": "",
+      "r": 0,
+      "led": {
+        "color": "yellow",
+        "voltage": 220,
+        "current": "AC"
+      }
+    },
+    {
+      "id": 1,
+      "t": 20,
+      "x": 350,
+      "y": 180,
+      "name": "HL2",
+      "note": "",
+      "r": 0,
+      "led": {
+        "color": "green",
+        "voltage": 24,
+        "current": "DC"
+      }
+    },
+    {
+      "id": 2,
+      "t": 20,
+      "x": 550,
+      "y": 180,
+      "name": "HL3",
+      "note": "",
+      "r": 0,
+      "led": {
+        "color": "red",
+        "voltage": 24,
+        "current": "DC"
+      }
+    }
+  ],
+  "wires": [],
+  "models": [],
+  "layout": [
+    {
+      "name": "HL1",
+      "surface": "door",
+      "x": 85,
+      "y": 60,
+      "width": 30,
+      "height": 30,
+      "hole": 22
+    },
+    {
+      "name": "HL2",
+      "surface": "door",
+      "x": 185,
+      "y": 60,
+      "width": 30,
+      "height": 30,
+      "hole": 22
+    },
+    {
+      "name": "HL3",
+      "surface": "door",
+      "x": 285,
+      "y": 60,
+      "width": 30,
+      "height": 30,
+      "hole": 22
+    }
+  ],
+  "enclosure": {
+    "width": 400,
+    "height": 500,
+    "depth": 220,
+    "pw": 340,
+    "ph": 430,
+    "rails": [
+      {
+        "x": 20,
+        "y": 80,
+        "length": 300
+      }
+    ],
+    "ducts": [
+      {
+        "x": 20,
+        "y": 160,
+        "width": 300,
+        "height": 30
+      },
+      {
+        "x": 20,
+        "y": 190,
+        "width": 30,
+        "height": 190
+      }
+    ]
+  }
+}
